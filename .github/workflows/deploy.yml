@@ -3,6 +3,8 @@ name: Build and deploy Jupyter Book
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,10 +12,12 @@ permissions:
   pages: write
   id-token: write
 
-# Only one concurrent deployment, but do not cancel in-progress runs since
-# we want the last push to always finish deploying.
+# Only one concurrent deployment per ref, but do not cancel in-progress runs
+# since we want the last push to always finish deploying. Scoped by ref so a
+# pull request build doesn't queue behind (or get cancelled by) a main
+# deployment, and vice versa.
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -49,13 +53,18 @@ jobs:
       - name: Build the book (executes every C++ and Python code cell)
         run: uv run jupyter-book build book/
 
+      # Only needed when we're actually going to deploy (push to main).
+      # For pull_request runs this job's success/failure IS the check --
+      # no artifact needs to be produced.
       - name: Upload Pages artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:
           path: book/_build/html
 
   deploy:
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

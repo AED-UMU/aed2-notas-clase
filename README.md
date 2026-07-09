@@ -248,7 +248,85 @@ El despliegue es **automático**: cualquier push a `main` dispara el workflow
    **recompila y re-ejecuta todas las celdas de C++ y Python en cada push**
    — así el sitio publicado siempre refleja código que compila y corre de
    verdad, no una versión guardada de hace tiempo.
-4. Publica `book/_build/html/` en GitHub Pages.
+4. Publica `book/_build/html/` en GitHub Pages — pero **solo si el paso
+   anterior ha terminado con éxito**.
+
+**Si una celda falla al compilar/ejecutar, no se publica nada roto.**
+`book/_config.yml` tiene `execute.raise_on_error: true`, lo que hace que
+`jupyter-book build` termine con código de salida distinto de cero en cuanto
+falla una celda (lo he comprobado provocando un error a propósito). Como el
+job de "build" falla, GitHub Actions no llega a ejecutar ni el paso que sube
+el artefacto ni el job de "deploy" — el sitio publicado se queda tal y como
+estaba en el último build que sí funcionó. Verás el error exacto (con el
+archivo y la celda concretos) en los logs del step "Build the book" en la
+pestaña *Actions*. Sin este ajuste (que es el comportamiento por defecto de
+Jupyter Book), un error de compilación se habría quedado como un aviso —
+`jupyter-book build` habría terminado "con éxito" igualmente, incrustando el
+traceback del error en la página en lugar de la salida esperada, y esa
+página rota SÍ se habría publicado. Ten esto en cuenta: significa que un
+error en una celda bloquea el despliegue de *todo* el libro hasta que se
+arregle, no solo el capítulo afectado.
+
+Lo anterior evita publicar una página rota, pero **no impide que un commit
+roto llegue a `main`** — solo evita que se despliegue. Para bloquear eso
+también (ver siguiente sección), hace falta proteger la rama `main` en
+GitHub.
+
+## Bloquear que llegue a `main` un cambio que rompe el build
+
+El workflow ya valida el build tanto en cada push a `main` como en cada
+Pull Request contra `main` (esto último no despliega nada, solo comprueba
+que el libro compila y se ejecuta bien). Para que GitHub **impida hacer
+merge** de un PR mientras ese check no esté en verde, hay que activar
+*branch protection* en `main`. Esto es una configuración del repositorio
+(no de este código), así que hazlo desde la web de GitHub, con permisos de
+administrador del repo:
+
+1. Ve a **Settings → Branches** en el repositorio
+   (`https://github.com/AED-UMU/aed2-notas-clase/settings/branches`).
+2. En "Branch protection rules", pulsa **Add branch ruleset** (o "Add rule"
+   en la UI antigua).
+3. En **Branch name pattern** escribe `main`.
+4. Activa **Require a pull request before merging**. (Opcional: puedes
+   pedir un número mínimo de aprobaciones, o dejarlo en 0 si trabajas solo
+   y el PR es solo para forzar el check.)
+5. Activa **Require status checks to pass before merging**, y dentro de esa
+   opción busca y selecciona el check llamado **`build`** (es el nombre del
+   job en `deploy.yml`). Si no aparece en la lista todavía, es porque GitHub
+   solo lo "aprende" después de que el workflow se haya ejecutado al menos
+   una vez en un Pull Request — abre un PR de prueba primero, deja que el
+   check corra (falle o no), y luego vuelve a esta pantalla; ya debería
+   aparecer en el buscador.
+6. Te recomiendo activar también **Require branches to be up to date before
+   merging**, para que no se pueda mezclar un PR que quedó desactualizado
+   respecto a `main` sin volver a comprobar el build.
+7. Decide si esto también te aplica a ti como administrador: la opción
+   **Do not allow bypassing the above settings** hace que ni siquiera los
+   administradores (tú) puedan saltarse la regla haciendo push directo a
+   `main`. Si la dejas desactivada, tú podrías seguir haciendo
+   `git push origin main` directamente sin pasar por PR ni por el check —
+   solo se bloquearía a otros colaboradores sin permisos de admin.
+8. Guarda ("Create"/"Save changes").
+
+A partir de ahí, el flujo de trabajo para cambios cambia ligeramente: en vez
+de hacer `git push` directo a `main`, hay que trabajar en una rama y abrir
+un Pull Request:
+
+```bash
+git checkout -b arreglo-tema3
+# ... editar, probar localmente con uv run jupyter-book build book/ ...
+git commit -am "Arregla ejemplo en tema 3"
+git push -u origin arreglo-tema3
+# abre el Pull Request en GitHub, espera a que el check "build" se ponga
+# en verde, y entonces el botón de "Merge" se habilita
+```
+
+Si prefieres no cambiar tu flujo de trabajo (seguir haciendo push directo a
+`main`) pero aun así evitar que un error de compilación se cuele sin que te
+enteres al momento, la alternativa es un git hook local (`pre-push` o
+`pre-commit`) que ejecute `uv run jupyter-book build book/` antes de dejarte
+hacer push/commit — es una opción más ligera de configurar pero solo protege
+en la máquina donde esté instalado el hook, no en GitHub.
 
 **Configuración única, la primera vez:** en el repositorio de GitHub, ve a
 *Settings → Pages → Build and deployment → Source* y selecciona
