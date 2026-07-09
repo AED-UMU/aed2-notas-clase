@@ -1,0 +1,247 @@
+
+
+\section{Asignación de trabajos \emoji{memo}}
+
+\begin{frame}{Asignación de trabajos \emoji{memo}}
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $n$ personas y $n$ trabajos.
+    \item Cada persona $i$ realiza un trabajo $j$ con un rendimiento $B[i][j]$.
+    \item \textbf{Objetivo:} Asignar una tarea a cada trabajador que maximice el rendimiento.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Asignación de trabajos: ejemplo}
+
+\centering
+
+\begin{tabular}{c|ccc}
+ & \textbf{T0} & \textbf{T1} & \textbf{T2} \\
+\hline
+\textbf{P0} & \cellcolor{yellow}4 & \cellcolor{orange}9 & 1 \\
+\textbf{P1} & \cellcolor{orange}7 & 2 & \cellcolor{yellow}3 \\
+\textbf{P2} & 6 & \cellcolor{yellow}3 & \cellcolor{orange}5 \\
+\end{tabular}
+
+\vspace{0.6cm}
+
+\begin{block}{Ejemplo 1}
+(P0, T0), (P1, T2), (P2, T1)
+
+\[
+B_{total} = 4 + 3 + 3 = 10
+\]
+\end{block}
+
+\begin{block}{Ejemplo 2 (óptimo)}
+(P0, T1), (P1, T0), (P2, T2)
+
+\[
+B_{total} = 9 + 7 + 5 = 21
+\]
+\end{block}
+
+\end{frame}
+
+
+\begin{frame}{Asignación de trabajos \emoji{memo}}
+
+\textbf{Representación de la solución}
+\pause
+Vamos a representar la solución con $s=(x_0,\dots,x_{n-1})$ tal que $x_i\in\{0\dots,n-1\}$ indica el tranajo asignado a la persona $i$. Con la restricción de que $x_i\neq x_j$ para todo $i\neq j$. Esto forma un arbol permutacional. Se inicializa a $(-1,\dots,-1)$.
+
+\textbf{Tipo de problema}
+\pause
+Es un problema de optimización (maximización). Así que escogemos el esquema backtracking de optimización.
+
+\textbf{Implemetación de las funciones genéricas}
+\pause
+\begin{itemize}
+    \item $s_0=(-1,\dots,-1)$
+    \item generar(nivel, $s$): genera el siguiente hermano $\sim++s[\text{nivel}]$.
+    \item solución(nivel, $s$): ¿hemos analizado asignado trabajo a todos los trabajadores? ¿cumplimos la restricción del árbol permutacional? 
+    \item criterio(nivel, $s$): ¿vamos cumpliendo las restricciones del árbol permutacional? 
+    \item masHermanos(nivel, $s$): ¿hemos considerado todas las posibles asignaciones para el trabajador?
+    \item retroceder(nivel, $s$): pasamos al trabajador anterior dejando todo como estaba.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Asignación de trabajos \emoji{memo}}
+
+Esquema general (problema de optimización):
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>;
+struct ResultadoBT { double voa; Solucion soa; };
+ResultadoBT backtracking_optimizacion_maximizar() {
+    int nivel = 0;
+    vector<int> s = s_0;
+    double voa = -infinity();
+    Solucion soa = nullopt;
+    while (nivel != -1) {
+        // 1) genero un hermano
+        generar(nivel, s);
+        // 2) si he encontrado una solución que mejora a voa, la guardo
+        if (solucion(nivel, s)) {
+            double v = valor(s);
+            if (v > voa) {
+                voa = v;
+                soa = s;
+            }
+        }
+        // 3) si podríamos llegar a una solución (mejor), seguimos bajando
+        if (criterio(nivel, s, voa)) {
+            ++nivel;
+        } else {
+            // 4) si no, retrocedo hasta encontrar un nodo con más hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s); // IMPORTANTE: que actualice nivel
+            }
+        }
+    }
+    return {voa, soa};
+}
+\end{minted}
+\end{frame}
+
+\begin{frame}[fragile]{Asignación de trabajos \emoji{memo}}
+
+\textbf{Inicialización y variables auxiliares}
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> s(B.size(), -1);
+int beneficio_actual = 0;
+\end{minted}
+
+
+\textbf{Generar}
+
+\begin{minted}[fontsize=\tiny]{c++}
+s[nivel] += 1;
+if (s[nivel] == 0) {
+    beneficio_actual += B[nivel][s[nivel]];
+} else {
+    beneficio_actual += B[nivel][s[nivel]];
+    beneficio_actual -= B[nivel][s[nivel] - 1];
+}
+\end{minted}
+
+\textbf{Solución}
+
+\begin{minted}[fontsize=\tiny]{c++}
+if (nivel < B.size() - 1) {
+    return false;
+}
+for (int i = 0; i < nivel; ++i) {
+    if (s[i] == s[nivel]) {
+        return false;
+    }
+}
+   return true;
+}
+\end{minted}
+
+    
+\end{frame}
+
+\begin{frame}[fragile]{Asignación de trabajos \emoji{memo}}
+
+\textbf{Criterio}
+
+\begin{minted}[fontsize=\tiny]{c++}
+for (int i = 0; i < nivel; ++i) {
+    if (s[i] == s[nivel]) {
+        return false;
+    }
+}
+return nivel < B.size() - 1;
+\end{minted}
+
+\textbf{Más hermanos}
+\begin{minted}[fontsize=\tiny]{c++}
+return s[nivel] < B.size() - 1;
+\end{minted}
+
+\textbf{Retroceder}
+\begin{minted}[fontsize=\tiny]{c++}
+beneficio_actual -= B[nivel][s[nivel]];
+s[nivel] = -1;
+--nivel;
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Asignación de trabajos \emoji{memo}}
+\begin{center}
+    \includegraphics[scale=0.3]{permu2.png}
+\end{center}
+\end{frame}
+
+\begin{frame}[fragile]{Asignación de trabajos \emoji{memo}}
+Como en la suma del subconjunto, el algoritmo se puede optimizar evitando el bucle de criteior y solución. La idea es llevar un array de enteros auxiliar que recoge las veces que una tarea $i$ ha sido asignada.
+
+\textbf{Inicialización y variables auxiliares}
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> s(B.size(), -1);
+int beneficio_actual = 0;
+vector<int> asignadas(B.size(), 0);
+\end{minted}
+
+
+\textbf{Generar}
+
+\begin{minted}[fontsize=\tiny]{c++}
+s[nivel] += 1;
+if (s[nivel] == 0) {
+    beneficio_actual += B[nivel][s[nivel]];
+} else {
+    asignadas[s[nivel] - 1] -= 1;
+    beneficio_actual += B[nivel][s[nivel]];
+    beneficio_actual -= B[nivel][s[nivel] - 1];
+}
+asignadas[s[nivel]] += 1;
+\end{minted}
+
+
+\textbf{Solución y criterio optimizados}
+
+\begin{minted}[fontsize=\tiny]{c++}
+// solución
+return asignadas[s[nivel]] == 1 && nivel == B.size() - 1;
+
+//criterio
+return asignadas[s[nivel]] == 1 && nivel < B.size() - 1;
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Asignación de trabajos \emoji{memo}}
+
+\textbf{Retroceder}
+
+\begin{minted}[fontsize=\tiny]{c++}
+asignadas[s[nivel]] -= 1;
+beneficio_actual -= B[nivel][s[nivel]];
+s[nivel] = -1;
+--nivel;
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}{Asignación de trabajos \emoji{memo}}
+
+Se tiene que recorrer todo el árbol. Siempre podemos intentar usar alguna cota superior fiable \texttt{bact} + \texttt{bmaxresto}. Por ejemplo, \texttt{bmaxresto} puede ser: 
+
+\begin{itemize}
+\item Nº niveles que faltan $\times$ máximo tabla
+\item Nº niveles que faltan $\times$ máximo de la subtabla de las filas asociadas a las personas restantes
+\item Para cada persona restante, asignarle la tarea que esté actualmente disponible que dé mayor beneficio sin marcarla como no disponible
+
+\end{itemize}
+
+\end{frame}
+

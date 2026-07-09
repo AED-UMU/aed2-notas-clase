@@ -1,0 +1,263 @@
+
+\section{Mochila 0/1 \emoji{backpack}}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $O=\{1,\dots,n\}$, $n$ objetos con pesos $p_i>0$ beneficios $b_i>0$.
+    \item En la mochila tenemos que meter objetos, con un peso máximo de $M$. \textbf{No} se pueden fraccionar los objetos. Un objeto o se mete o no se mete.
+    \item \textbf{Objetivo:} Llenar la mochila maximizando el beneficio sin superar la capacidad máxima.
+\end{itemize}
+\end{block}
+
+Vamos a asumir que los pesos $p_i$ y $M$ son enteros.
+
+\end{frame}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+Sea $P(j, m)$ el beneficio máximo de considerar una mochila con los objetos $1$ hasta $j$ disponibles con la capacidad disponible $m$. Asumimos que los objetos están numerados $1,\dots,n$.
+\pause
+
+El primer paso es la ecuación de recurrencia... %Recordad, no sé cual es la solución, probemos todas las combinaciones.
+\pause
+$$P(j,m) = \max\{b_j + P(j - 1,m-p_j), P(j-1,m)\}$$
+
+Los casos base son:
+\pause
+\begin{itemize}
+\item Si tenemos capacidad negativa $m<0$, eso quiere decir que hemos metido un objeto que no cabe: el beneficio es $-\infty$ para que en el $\max$ no compute.
+\pause
+\item Si nos hemos quedado sin objetos $j=0$, entonces el beneficio es $0$.
+    \pause
+\item Si nos hemos quedado sin capacidad $m=0$, entonces el beneficio es $0$.
+
+    
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+Empecemos por memoización:
+\pause
+\begin{minted}[fontsize=\tiny]{c++}
+int mochila_memo(vector<int>& P, int M, int j, vector<int>& B,
+                 map<pair<int,int>, int>& memo) {
+
+    if (memo.count({j, M}))
+        return memo[{j, M}];
+    int m;
+    if (M < 0)
+        m = numeric_limits<int>::min();
+    else if (j == 0)
+        m = 0;
+    else if (M == 0)
+        m = 0;
+    else {
+        int m1 = B[j-1] + mochila_memo(P, M - P[j-1], j - 1, B, memo);
+        int m2 = mochila_memo(P, M, j - 1, B, memo);
+        m = max(m1, m2);
+    }
+    memo[{j, M}] = m;
+    return m;
+}
+\end{minted}
+
+Se puede probar que el número de subproblemas es $O(nM)$ (la prueba de esto queda fuera del alcance de la asignatura). Por otro lado, el tiempo no recursivo usado para resolver cada subproblemas es constante. Así pues el orden es $O(nM)$.
+    
+\end{frame}
+
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+Para reconstruir la solución tenemos que situarnos en \texttt{memo[\{n,M\}]} y ver cómo se ha obtenido hasta llegar al caso base:
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> reconstruir_mochila_memo(vector<int>& P, int M, int j, vector<int>& B, map<pair<int,int>, int>& memo) {
+    vector<int> S;
+    while (j > 0 && M > 0) {
+        int m1, m2;
+        if (M - P[j-1] >= 0)
+            m1 = B[j-1] + memo[{j-1, M - P[j-1]}];
+        else
+            m1 = numeric_limits<int>::min();
+
+        m2 = memo[{j-1, M}];
+
+        if (m1 > m2) {
+            S.push_back(j);
+            M -= P[j-1];
+        }
+        j = j - 1;
+    }
+    return S;
+}
+\end{minted}
+
+\begin{minted}[fontsize=\tiny]{c++}
+map<pair<int,int>, int> memo;
+int beneficio = mochila_memo(P, M, P.size(), B, memo);
+vector<int> S = reconstruir_mochila_memo(P, M, P.size(), B, memo);
+\end{minted}
+    
+\end{frame}
+
+
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+Ahora pasamos al método DP ascendente.
+
+\textbf{Estudiar las dimensiones de la tabla.} \pause
+Definimos una tabla para almacenar los resultados a los subproblemas. La tabla tiene dos dimensiones $j$ y $m$. Y como queremos resolver $P(n,M)$, la tabla tendrá dimensiones $(n + 1)(M + 1)$ (ya que incluimos los 0s).
+
+\pause
+\textbf{Estudiar el DAG de los subproblemas y orden topológico}
+Supongamos $n=3$, $M=6$, $p=(2,3,4)$ y $b=(1,2,5)$. La tabla tiene esta forma:
+
+\begin{center}
+\begin{table}[]
+\begin{tabular}{lllllllll}
+\multicolumn{9}{c}{$m$}                                                                                   \\
+    & \multicolumn{1}{l|}{}  & 0        & 1        & 2        & 3        & 4        & 5        & 6        \\ \hline
+    & \multicolumn{1}{l|}{0} & $P(0,0)$ & $P(0,1)$ & $P(0,2)$ & $P(0,3)$ & $P(0,4)$ & $P(0,5)$ & $P(0,6)$ \\
+$j$ & \multicolumn{1}{l|}{1} & $P(1,0)$ & $P(1,1)$ & $P(1,2)$ & $P(1,3)$ & $P(1,4)$ & $P(1,5)$ & $P(1,6)$ \\
+    & \multicolumn{1}{l|}{2} & $P(2,0)$ & $P(2,1)$ & $P(2,2)$ & $P(2,3)$ & $P(2,4)$ & $P(2,5)$ & $P(2,6)$ \\
+    & \multicolumn{1}{l|}{3} & $P(3,0)$ & $P(3,1)$ & $P(3,2)$ & $P(3,3)$ & $P(3,4)$ & $P(3,5)$ & $P(3,6)$ \\
+\end{tabular}
+\end{table}
+\end{center}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+\textbf{Rellenar la tabla siguiendo ese orden topológico.}
+
+El orden: para cada $j=0,\dots,n$ y para cada $m=0,\dots,M$ rellenar $P(j,m)$.
+
+\begin{minted}[fontsize=\tiny]{c++}
+int mochila_ascendente(vector<int>& P, int M, int n, vector<int>& B) {
+    vector<vector<int>> array(n + 1, vector<int>(M + 1, 0));
+
+    for (int x = 1; x <= n; x++) {
+        for (int y = 1; y <= M; y++) {
+
+            int m1, m2;
+
+            if (y - P[x - 1] >= 0) {
+                m1 = B[x - 1] + array[x - 1][y - P[x - 1]];
+                m2 = array[x - 1][y];
+            } else {
+                m1 = numeric_limits<int>::min();
+                m2 = array[x - 1][y];
+            }
+
+            array[x][y] = max(m1, m2);
+        }
+    }
+
+    return array[n][M];
+}
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+Tras lanzar el algoritmo, la tabla quedaría así:
+
+\begin{center}
+\begin{table}[]
+\begin{tabular}{lllllllll}
+\multicolumn{9}{c}{$m$}                                                                                   \\
+    & \multicolumn{1}{l|}{}  & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\ \hline
+    & \multicolumn{1}{l|}{0} & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+$j$ & \multicolumn{1}{l|}{1} & 0 & 0 & 1 & 1 & 1 & 1 & 1 \\
+    & \multicolumn{1}{l|}{2} & 0 & 0 & 1 & 2 & 2 & 3 & 3 \\
+    & \multicolumn{1}{l|}{3} & 0 & 0 & 1 & 2 & 5 & 5 & \textbf{6} \\
+\end{tabular}
+\end{table}
+\end{center}
+    
+\end{frame}
+
+
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+Ahora hay que reconstruir la solución. Vamos a hacerlo para DP ascendente.
+
+\begin{minted}[fontsize=\tiny]{c++}
+pair<int, vector<int>> mochila_ascendente_reconstruir(vector<int>& P, int M, int n, vector<int>& B) {
+    vector<vector<int>> array(n + 1, vector<int>(M + 1, 0));
+    // construimos la tabla
+    // ...
+    int x_actual = n;
+    int y_actual = M;
+    vector<int> S;
+    while (x_actual != 0) {
+        int m1, m2;
+        if (y_actual - P[x_actual - 1] >= 0) {
+            m1 = B[x_actual - 1] + array[x_actual - 1][y_actual - P[x_actual - 1]];
+            m2 = array[x_actual - 1][y_actual];
+        } else {
+            m1 = numeric_limits<int>::min();
+            m2 = array[x_actual - 1][y_actual];
+        }
+        if (m1 > m2) {
+            S.push_back(x_actual);
+            y_actual -= P[x_actual - 1];
+        }
+        x_actual = x_actual - 1;
+    }
+    return {array[n][M], S};
+}
+\end{minted}
+
+    
+\end{frame}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+¿Qué complejidad tiene el algoritmo ascendente?
+\pause
+
+El algoritmo ascendente consiste en rellenar una tabla de tamaño $(M + 1)\times (n + 1)$. Así pues, es $O(Mn)$.
+\pause
+
+Pero el problema es NP-completo, ¿qué está pasando?
+\pause
+
+$O(Mn)$ parece polinomial, pero no lo es; es \textbf{pseudo-polinomial}.  El algoritmo es lineal en el valor de $M$ pero exponencial en la longitud de $M$.
+\pause
+
+El tamaño de $M$ no es el valor y se mide con los bits que son necesarios para representarlo.
+
+\end{frame}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+    Si asumimos $n=10,M=8$:
+\begin{itemize}
+    \item Objetos $1,\dots,10$
+    \item Capacidad $M=8=1000_2$, 4 bits
+\end{itemize}
+$t(n)\sim 10 \times 8 = 80$
+
+\pause
+Si doblo el tamaño $n$:
+\begin{itemize}
+    \item Objetos $1,\dots,20$
+    \item Capacidad $M=8=1000_2$, 4 bits
+\end{itemize}
+$t(n)\sim 20 \times 8 = 160$, es el doble de operaciones
+
+\pause
+Si doblo el tamaño de $M$ (no $M=16$) tenemos que:
+\begin{itemize}
+    \item Objetos $1,\dots,10$
+    \item Capacidad $M=128=1000 0000_2$, 8 bits
+\end{itemize}
+
+$t(n)\sim 10 \times 128 = 1280$, ha crecido de manera exponencial...
+\pause
+Así pues, realmente, $t(n)\in O(n2^{\text{bits}})$.
+\end{frame}
+

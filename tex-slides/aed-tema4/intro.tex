@@ -1,0 +1,325 @@
+\section{Programación dinámica: ¿qué, cómo, cuándo?}
+
+\begin{frame}
+\frametitle{Programación dinámica}
+\begin{block}{Definición}
+Es una \textbf{poderosa} técnica de diseño de algoritmos que resuelven problemas de varios tipos (especialmente de optimización). Hay dos formas equivalentes de definirla:
+
+\begin{itemize}
+    \item Recursión + memoización (PD con memoización)
+    \item Subproblemas pequeños + combinación (PD ascendente)
+\end{itemize}
+\end{block}
+
+\begin{center}
+    \includegraphics[scale=0.1]{gojo.jpeg}
+\end{center}
+
+
+%\begin{enumerate}
+    %\item Se suelen utilizar en problemas de optimización.
+   % \item Si el problema cumple con la propiedad de la subestructura óptima, el algoritmo devuelve la solución óptima.
+   % \item Si se cumplen otras propiedades, no sólo se devuelve la solución óptima, sino que el algoritmo es rápido.
+%\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Programación dinámica con memoización}
+
+\begin{block}{Término $n-$ésimo de la succesión Fibonacci}
+La succesión de Fibonacci tiene la siguente ecuación de recurrencia: 
+\[
+f_{n}=
+\begin{centercases}
+  1         & n\leq2 \\
+  f_{n-1} + f_{n-2} & n>2
+\end{centercases}
+\]
+Queremos devolver el término $n-$ésimo.
+\end{block}
+
+\pause
+El algoritmo recursivo es:
+\begin{minted}[fontsize=\tiny]{c++}
+int fib(int n) {
+    if (n <= 2) {
+        return 1;
+    } else {
+        return fib(n - 1) + fib(n - 2);
+    }
+}
+\end{minted}
+\pause
+Este algoritmo es $t(n)=t(n-1) + t(n-2) + C \in\Theta(\Phi^n)$. Es decir es un algoritmo pésimo.
+
+    
+\end{frame}
+
+\begin{frame}[fragile]{Programación dinámica con memoización}
+
+Vamos a añadir una caché \texttt{memo} (usando diccionario o array):
+\pause
+\begin{minted}[fontsize=\tiny]{c++}
+int fib_memo(int n, unordered_map<int,int>& memo) {
+    if (memo.count(n)) { // asumimos que esto es constante
+        return memo[n];
+    }
+    int f;
+    if (n <= 2) {
+        f = 1;
+    } else {
+        f = fib_memo(n-1, memo) + fib_memo(n-2, memo);
+    }
+    memo[n] = f; // asumimos que esto es constante
+    return f;
+}
+\end{minted}
+
+¿Qué orden tiene este algoritmo?
+\pause
+
+El orden es $\Theta(n)$.
+%Este algoritmo es $t(n)=t(n-1) + C \in\Theta(n)$. Esto es porque el resultado de \texttt{fib(n-2)} ya se ha ejecutado y guardado en algún punto de \texttt{fib(n-1)} y pasa a ser constante.
+
+%\pause
+
+%Esto lo podemos hacer con cualquier recursión! y es lo que se conoce como \textbf{programación dinámica con memoización}.
+    
+\end{frame}
+
+\begin{frame}{Programación dinámica con memoización}
+
+\begin{center}
+    \includegraphics[scale=0.55]{fibonacci.drawio (1).pdf}
+\end{center}
+
+En general, $t(n)=t(n-1) + C\in\Theta(n)$. Esto es porque el resultado de \texttt{fib(n-2, memo)} ya se ha ejecutado y guardado en algún punto de \texttt{fib(n-1, memo)} y pasa a ser constante.
+    
+\end{frame}
+
+\begin{comment}
+
+\begin{frame}{Programación dinámica con memoización}
+
+\begin{itemize}
+    \item \texttt{fib\_memo(k, memo)} (donde \texttt{k} no es un caso base) solo ejecuta llamadas recursivas la primera vez que es llamado para todo $k$.
+    \item Las llamadas \textit{memoizadas} (las que no recurren) son gratis, es decir, son $\Theta(1)$.
+    %\item Lo que realmente cuenta para el tiempo es el número de llamadas no memorizadas, \textit{las que tienen que hacer trabajo}. En el caso de \texttt{fib\_memo} son exactamente $n$.%: \texttt{fib\_memo(1, memo)}, ..., \texttt{fib\_memo(n, memo)}.
+    \item El trabajo no recursivo en cada llamada es constante $\Theta(1)$ (condicionales y una suma).
+    \item Así pues, tenemos $n-2$ llamadas que hacen $\Theta(1)$ y dos llamadas a los casos base  que hacen $\Theta(1)$. 
+    \item En general tenemos $n$ llamadas/subproblemas que se resuelven en $\Theta(1)$. Por tanto, \texttt{fib\_memo(n, memo)} es $\Theta(n)$.
+\end{itemize}
+
+\end{frame}
+\end{comment}
+
+\begin{frame}{Programación dinámica con memoización}
+
+\begin{itemize}
+    \item La función \texttt{fib\_memo(k, memo)} mira la caché \texttt{memo}. Si no está el valor \texttt{k}, lo calcula  y lo guarda en \texttt{memo}. Si está lo devuelve.%calcula Fibonacci almacenando resultados ya calculados en \texttt{memo}.
+    
+    %\item \textbf{Idea clave:} cada valor de Fibonacci se calcula \textbf{una sola vez}.
+    
+    \item La primera vez que se llama a \texttt{fib\_memo(k, memo)}, se realizan llamadas recursivas para calcular \texttt{fib\_memo(k-1, memo)} y \texttt{fib\_memo(k-2, memo)}.
+    
+    \item Las siguientes veces que se necesita ese mismo valor, se obtiene directamente de \texttt{memo} en tiempo constante $\Theta(1)$ (sin recursión).
+    
+   
+    
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Programación dinámica con memoización}
+\begin{itemize}
+    \item En PD con memoización se distinguen dos llamadas:
+    \begin{itemize}
+        \item \textbf{Llamadas no memoizadas}: hacen trabajo real. 
+        \item \textbf{Llamadas memoizadas}: solo consultan el resultado $\rightarrow \Theta(1)$.
+    \end{itemize}
+
+    \item El tiempo de estos algoritmos es:
+
+    $$\#\text{llamadas no memoizadas} \times \text{tiempo trabajo no recursivo}/\text{por llamada}$$
+
+    \item El número de llamadas coincide con el número de subproblemas diferentes
+
+    $$\#\text{subproblemas diferentes} \times \text{tiempo trabajo no recursivo}/\text{subproblema}$$
+    
+    \item En Fibonacci:
+    \begin{itemize}
+        \item las llamadas no memoizadas son $n$: la primera vez que se ejecuta \texttt{fib(1)}, \texttt{fib(2)}, ..., \texttt{fib(n)}. Coinciden con los subproblemas.
+        \item El trabajo no recursivo por subproblema es contante (comprobaciones y sumas).
+    \end{itemize}
+    
+    \item \textbf{Conclusión:}
+    \[
+        t(n) = n \cdot \Theta(1) = \Theta(n)
+    \]
+\end{itemize}    
+\end{frame}
+
+\begin{frame}{Programación dinámica con memoización}
+
+La base de la programación dinámica con memoización es:
+\begin{block}{Recordar y reutilizar subproblemas}
+    Una vez resuelto un subproblema, apuntamos la solución (en nuestra caché \texttt{memo}) y la reutilizamos después.
+\end{block}
+\pause
+Además el tiempo del algoritmo viene dado por:
+
+$$\#\text{subproblemas diferentes} \times \text{tiempo trabajo no recursivo}/\text{subproblema}$$
+
+%En \texttt{fibo\_memo(n, memo)} tenemos $n$ subproblemas y en cada subproblema gastamos $\Theta(1)$ en trabajo no recursivo (es una suma). Así pues $t(n)\in\Theta(n)$. 
+
+\pause
+\begin{center}
+    \textbf{¡ESTO LO PODEMOS HACER CON CUALQUIER RECURSIÓN!}
+\end{center}
+    y podemos llegar a pasar de un algoritmo exponencial a uno polinomial...
+\end{frame}
+
+\begin{frame}[fragile]{Programación dinámica ascendente}
+
+Si deshacemos la recursión de \texttt{fib\_memo(n, memo)} y lo plasmamos en un programa iterativo, tenemos lo siguiente (en vez de un diccionario, usamos un array como \textit{caché}):
+
+\begin{minted}[fontsize=\tiny]{c++}
+int fib_ascendente(int n) {
+    vector<int> arr(n + 1, 0);
+    for (int k = 1; k <= n; k++) {
+        int f;
+        if (k <= 2) {
+            f = 1;
+        } else {
+            f = arr[k-1] + arr[k-2];
+        }
+        arr[k] = f;
+    }
+    return arr[n];
+}
+\end{minted}
+\pause
+Es decir, estamos resolviendo primero los subproblemas pequeños y los estamos guardando en un array. Luego esos resultados se reutilizan para subproblemas más grandes. Al final, devolvemos \texttt{arr[n]} que es el elemento que nos interesa.
+
+\end{frame}
+
+\begin{frame}[fragile]{Programación dinámica ascendente}
+
+La base de la PD ascendente es:
+\begin{block}{Resolución de subproblemas pequeños}
+    Resolvemos los subproblemas pequeños, los apuntamos en un array y vamos resolviendo subproblemas más grandes combinando los pequeños.
+\end{block}
+
+\begin{itemize}
+    \item Este método es equivalente a la PD con memoización.
+    \item En la práctica, este método es más eficiente porque no hay recursiones.
+    %\item Lo que estamos haciendo es una ordenación topológica del DAG de dependencia de los subproblemas.
+
+    %%add fibonnaci DAG and the topologucal order
+    \item Este método suele usarse con una tabla como \textit{caché}.
+    \item El tiempo de ejecución es lo que se tarda en rellenar la tabla.
+    \item \textbf{Este método es el que se va a ser priorizado en la asignatura.}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Programación dinámica ascendente}
+
+\textbf{Teniendo una ecuación de recurrencia} (si no la tienes, hay que sacarla), los pasos de la PD ascendente son los siguientes:
+
+\begin{enumerate}
+        \item Estudiar las dimensiones de la tabla.
+        \item Estudiar el DAG de dependencia los subproblemas.
+        \item Seleccionar un orden topológico con sentido para resolver los subproblemas.
+        \item Rellenar la tabla siguiendo ese orden topológico y devolver el problema más grande (normalmente en el que estamos interesados en resolver)
+    \end{enumerate}
+    
+\end{frame}
+
+\begin{frame}{Programación dinámica ascendente}
+
+\textbf{Estudiar las dimensiones de la tabla}
+
+\[
+f_{n}=
+\begin{centercases}
+  1         & n\leq2 \\
+  f_{n-1} + f_{n-2} & n>2
+\end{centercases}
+\]
+
+La ecuación de recurrencia depende de un parámetro. Así pues, la tabla para estos problemas suele ser unidimensional. Como hay $n$ subproblemas diferentes, la tabla tendrá dimensión $n$ y cada $i$ contendrá la solución $i-$ésima (término de fibonacci $i-$ésimo).
+\end{frame}
+
+\begin{frame}{Programación dinámica ascendente}
+
+\textbf{Estudiar el DAG de los subproblemas}
+\pause
+\begin{center}
+    \includegraphics[scale=0.7]{fibo_dep.pdf}
+\end{center}
+\pause
+\textbf{Seleccionar un orden topológico con sentido}
+\pause
+
+Resolver los subproblemas en este orden: $f_1$, $f_2$, $f_3$, $f_4$, $\dots$, $f_n$.
+    
+\end{frame}
+
+\begin{frame}[fragile]{Programación dinámica ascendente}
+\textbf{Rellenar la tabla siguiendo el orden seleccionado}
+
+\begin{minted}[fontsize=\tiny]{c++}
+int fib_ascendente(int n) {
+    vector<int> arr(n + 1, 0);
+    for (int k = 1; k <= n; k++) {
+        int f;
+        // casos base
+        if (k <= 2) {
+            f = 1;
+        } else {
+            // esto puedo hacerlo porque he escogido un orden válido
+            // y los dos subproblemas están resueltos
+            f = arr[k-1] + arr[k-2];
+        }
+        // guardamos el resultado
+        arr[k] = f;
+    }
+    // devolvemos el resultado al problema grande
+    return arr[n];
+}
+\end{minted}
+
+El orden de este algoritmo es $\Theta(n)$ ya que rellenamos una tabla de orden tamaño $n$.
+    
+\end{frame}
+
+\begin{frame}{¿Cómo aplicar la programación dinámica?}
+
+Dado un problema, hay que aplicar los siguientes pasos:
+\begin{enumerate}
+    \item Sacar la ecuación de recurrencia (esto es lo más difícil).
+    \item Escoger la técnica de PD a usar y aplicarla. Si la ténica escogida es PD con memoización, entonces es directo. Si la técnica escogida es PD ascendente:
+
+    \begin{enumerate}
+        \item Estudiar las dimensiones de la tabla.
+        \item Estudiar el DAG de los subproblemas.
+        \item Seleccionar un orden topológico con sentido.
+        \item Rellenar la tabla siguiendo ese orden topológico.
+    \end{enumerate}
+    %En la asignatura, salvo excepciones puntuales, os pedirmemos la PD ascendente. Así pues, tendréis que ver el tamaño de las tablas y el orden topológico de rellenarlas.
+    Finalmente, una vez diseñado el algoritmo, lo ejecutamos para el problema más grande.
+    \item Recomponer la solución a partir de los valores de la tabla o del diccionario (dependiendo del método escogido). Esto es porque la solución es usualmente el valor de $\max$ o $\min$ no $\text{arg}\max$ o $\text{arg}\min$.
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{¿Cuándo funciona la programación dinámica?}
+
+Un problema es candidato para ser resuelto con PD si cumple las siguientes propiedades:
+\begin{itemize}
+    \item Subestructura óptima: La solución óptima del problema grande se puede obtener mediante las soluciones óptimas del problema pequeño. Si el problema cumple esta propiedad, el algoritmo devolverá la solución óptima.
+    \item Intersección de subproblemas: Diferentes subproblemas van a ser reutilizados en varios problemas más grandes.
+    \item Subproblemas polinomiales: El número de problemas ha de ser de orden polinomial.
+\end{itemize}
+    
+\end{frame}

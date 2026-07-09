@@ -1,0 +1,5 @@
+name: aed2-cpp
+channels:
+  - conda-forge
+dependencies:
+  - xeus-cpp

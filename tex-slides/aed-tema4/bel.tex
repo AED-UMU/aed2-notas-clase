@@ -1,0 +1,266 @@
+\section{Bellman-Ford en un DAG \emoji{car}}
+
+\begin{frame}{Bellman-Ford en un DAG \emoji{car}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos un DAG (grafo acíclico dirigido) $G=(V,E)$ con pesos positivos en las aristas y un nodo $s$ origen.
+    \item \textbf{Objetivo:} Calcular el camino mínimo de $s$ a todos los nodos.
+    %\item Podéis ver esto como una \textit{generalización} de Manhattan (pero minimizando).
+\end{itemize}
+\end{block}
+
+\begin{center}
+    \includegraphics[scale=0.7]{example.drawio.pdf}
+\end{center}
+
+
+\end{frame}
+
+\begin{frame}[fragile]{Bellman-Ford en un DAG \emoji{car}}
+
+\begin{center}
+    \includegraphics[scale=0.7]{example.drawio.pdf}
+\end{center}
+
+
+Codificación del grafo (listas de aristas incidentes con sus pesos):
+\begin{minted}[fontsize=\tiny]{c++}
+// G[v] contiene la lista de aristas incidentes en v:
+// cada par es (u, w), donde hay una arista u -> v de peso w
+map<int, vector<pair<int,int>>> G = {
+    {0, {}},
+    {1, {{0, 4}, {2, 1}}},
+    {2, {{0, 1}}},
+    {3, {{1, 1}, {2, 3}, {4, 1}}},
+    {4, {}}
+};
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}{Bellman-Ford en un DAG \emoji{car}}
+
+Ecuación recurrente similar a Manhattan. Definimos $\delta(s,v)$ como el peso del camino mínimo de $s$ a $v$. La idea es similar a Manhattan: estoy en $v$, ¿de dónde puede venir el camino mínimo? \pause
+
+$$\delta(s,v) = \min_{(u,v)\in E}\{\delta(s,u) + w(u,v)\}$$
+
+\pause
+Los casos base son:
+\pause
+\begin{itemize}
+    \item Si $s=v$ (igual que en Manhattan), entonces $\delta(s,v)=0$
+    \pause
+    \item Si $v\neq s$ y $v$ no tiene aristas incidentes, entonces $\delta(s,v)=\infty$
+    \pause
+\end{itemize}
+
+\pause
+
+Vamos a ver únicamente PD con memoización para este problema
+    
+\end{frame}
+
+\begin{frame}[fragile]{Bellman-Ford en un DAG \emoji{car}}
+
+Recursivo:
+
+\begin{minted}[fontsize=\tiny]{c++}
+int bf_recursivo_aux(map<int, vector<pair<int,int>>>& G, int s, int v) {
+    if (s == v) {
+        return 0;
+    } else if (G[v].size() == 0) {
+        return numeric_limits<int>::max();
+    } else {
+        int m = numeric_limits<int>::max();
+        for (auto [u, w] : G[v]) {
+            int sub = bf_recursivo_aux(G, s, u);
+            if (sub != numeric_limits<int>::max()) {
+                m = min(m, sub + w);
+            }
+        }
+        return m;
+    }
+}
+
+vector<int> bf_recursivo(map<int, vector<pair<int,int>>>& G, int s) {
+    vector<int> resultado(G.size(), -1);
+    for (auto const& [v, _] : G) {
+        resultado[v] = bf_recursivo_aux(G, s, v);
+    }
+    return resultado;
+}
+
+// bf_recursivo(G, 0)
+// {0, 2, 1, 3, inf}
+\end{minted}
+
+Esto tiene orden exponencial...
+\end{frame}
+
+\begin{frame}[fragile]{Bellman-Ford en un DAG \emoji{car}}
+
+PD con memoización:
+
+\begin{minted}[fontsize=\tiny]{c++}
+int bf_recursivo_aux_memo(map<int, vector<pair<int,int>>>& G, int s, int v, map<int,int>& memo) {
+    if (memo.count(v)) {
+        return memo[v];
+    }
+    int m;
+    if (s == v) {
+        m = 0;
+    } else if (G[v].size() == 0) {
+        m = numeric_limits<int>::max();
+    } else {
+        m = numeric_limits<int>::max();
+        for (auto [u, w] : G[v]) {
+            int sub = bf_recursivo_aux_memo(G, s, u, memo);
+            if (sub != numeric_limits<int>::max()) {
+                m = min(m, sub + w);
+            }
+        }
+    }
+    memo[v] = m;
+    return m;
+}
+map<int,int> bf_recursivo_memo(map<int, vector<pair<int,int>>>& G, int s) {
+    map<int,int> memo;
+    for (auto const& [v, _] : G) {
+        bf_recursivo_aux_memo(G, s, v, memo);
+    }
+    return memo;
+}
+// bf_recursivo_memo(G, 0)
+// {0: 0, 1: 2, 2: 1, 3: 3, 4: inf}
+\end{minted}
+\end{frame}
+
+
+
+\begin{frame}{Bellman-Ford en un DAG \emoji{car}}
+
+¿Qué orden tiene el algoritmo con memoización?
+
+\pause
+
+En este caso no podemos aplicar la fórmula:
+
+$$\#\text{subproblemas diferentes} \times \text{tiempo}/\text{subproblema}$$
+
+Ya que el tiempo/subproblema no es constante y depende del nodo $v$...
+\pause
+$$\delta(s,v) = \min_{(u,v)\in E}\{\delta(s,u) + w(u,v)\}$$
+
+La operaciones no recursivas usadas para resolver ese subproblema son:
+\pause
+$$C\cdot\text{in\_degree(v)} + C'$$
+
+Como el número de subproblemas diferentes es igual al número de nodos, podemos calcular el tiempo:
+\pause
+$$\sum_{v\in V}\left[C\cdot\text{in\_degree(v)} + C'\right] = C\sum_{v\in V}\text{in\_degree(v)} + C'|V|= C|E|+C'|V|$$
+    
+\end{frame}
+
+\begin{frame}[fragile]{Bellman-Ford en un DAG \emoji{car}}
+
+Para reconstruir la solución aplicamos la misma idea que en el recorrido por Manhattan. La caché \texttt{memo} tiene la siguiente forma:
+
+\begin{lstlisting}[style=pythonstyle]
+{0: 0, 
+1: 2, 
+2: 1, 
+3: 3, 
+4: inf}
+\end{lstlisting}
+\pause
+Supongamos que queremos reconstruir el camino desde el nodo 3 cuyo peso del camino mínimo es 3:
+
+\begin{enumerate}
+    \item Estamos en el nodo 3 y sabemos que el camino viene desde uno de sus vecinos: 2 o 1.
+    \pause
+    \item $3 = \min(\text{desde 1} = 2 + 1, \text{desde 2}=1+3).$ Por tanto, venimos desde 1.
+    \pause
+    \item Así pues pasamos al nodo 1 y repetimos el mismo procedimiento hasta llegar al origen.
+\end{enumerate}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Bellman-Ford en un DAG \emoji{car}}
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> reconstruir_memo(map<int, vector<pair<int,int>>>& G,
+                             map<int,int>& memo,
+                             int s,
+                             int t) {
+
+    if (memo[t] == numeric_limits<int>::max()) {
+        return {}; // No hay camino
+    }
+
+    int nodo_actual = t;
+    vector<int> camino = {nodo_actual};
+
+    while (nodo_actual != s) {
+        int valor = memo[nodo_actual];
+        int siguiente = -1;
+
+        for (auto [incidente, peso] : G[nodo_actual]) {
+            if (memo[incidente] != numeric_limits<int>::max() &&
+                valor == peso + memo[incidente]) {
+                siguiente = incidente;
+                break;
+            }
+        }
+
+        camino.push_back(siguiente);
+        nodo_actual = siguiente;
+    }
+
+    reverse(camino.begin(), camino.end());
+    return camino;
+}
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}{Bellman-Ford en un DAG \emoji{car}}
+
+¿Por qué pedimos que no haya ciclos en el grafo?
+
+\begin{center}
+    \includegraphics[scale=0.4]{cycle.pdf}
+\end{center}
+
+$$\delta(s,v) = \min_{(u,v)\in E}\{\delta(s,u) + w(u,v)\}$$
+\pause
+
+Vamos a calcular $\delta(0,3)$:
+\pause
+\begin{itemize}
+    \item Para calcular $\delta(0,3)$ se necesita $\delta(0,1)$ y $\delta(0,4)$.
+    \pause
+    \item Para calcular $\delta(0,1)$ necesitamos $\delta(0,2)$ y $\delta(0,0)$.
+    \pause
+    \item Para calcular $\delta(0,2)$ necesitamos $\delta(0,0)$ y $\delta(0,3)$. \pause Pero $\delta(0,3)$ es el primer problema!!! Esto da lugar a una recursión infinita!
+\end{itemize}
+    
+\end{frame}
+
+\begin{comment}
+    \begin{frame}{Bellman-Ford en un DAG \emoji{car}}
+\textbf{Estudiar las dimensiones de la tabla}
+
+Tenemos $\delta(s,v)$ para todo $v\in V$. Así pues, tendremos una tabla de una dimensión de tamaño $|V|$.
+
+\textbf{Estudiar el DAG de los subproblemas y las dependencias}
+
+Esto no es tan fácil... En este caso el orden topológico de los problemas coindice con el orden topológico del DAG. Hay algoritmos capaces de sacar este orden de un DAG en $O(V+E)$.
+
+\textbf{Rellenar la tabla siguiendo ese orden topológico}
+
+Para cada 
+\end{frame}
+\end{comment}
+
+

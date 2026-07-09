@@ -1,0 +1,382 @@
+\section{Ordenación}
+
+
+\begin{frame}{Problema de ordenación}
+
+\begin{block}{Problema}
+Un array $A$ de $n$ elementos:
+\[
+A = [a_0, a_1, \dots, a_{n-1}]
+\]
+
+El objetivo es ordenar el array u obtener uno nuevo ordenado (crecientemente).
+\end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{Ordenación iterativa}
+
+\begin{block}{Idea}
+En cada posición $i$:
+\begin{itemize}
+    \item Buscamos el \textbf{mínimo} en el subarray $A[i..n-1]$
+    \item Lo intercambiamos con $A[i]$
+\end{itemize}
+\end{block}
+
+\begin{minted}[fontsize=\tiny]{c++}
+void selectionSort(vector<int>& a) {
+    int n = a.size();
+    if (n < 2) return;
+
+    for (int i = 0; i < n - 1; ++i) {
+        int min_idx = i;
+
+        for (int j = i + 1; j < n; ++j) {
+            if (a[j] < a[min_idx]) {
+                min_idx = j;
+            }
+        }
+        if (min_idx != i) {
+            swap(a[i], a[min_idx]);
+        }
+    }
+}
+\end{minted}
+
+\pause
+
+\begin{block}{}
+El algoritmo tiene orden $\Theta(n^2)$. Hay que mejorarlo con DyV...
+\end{block}
+
+\end{frame}
+
+\begin{frame}{MergeSort}
+
+\begin{block}{Idea}
+Dado un array:
+\begin{itemize}
+    \item Dividimos en dos arrays del mismo tamaño (o casi el mismo)
+    \item Ordenamos la parte izquierda recursivamente
+    \item Ordenamos la parte derecha recursivamente
+    \item \textbf{Combinamos los resultados} $\longleftarrow$
+\end{itemize}
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{MergeSort}
+
+\begin{block}{Idea de combinar}
+Llevo dos punteros:
+\begin{itemize}
+    \item Un puntero $i$ que recorre el array izquierdo $L$
+    \item Un puntero $j$ que recorre el array derecho $R$
+    \item En cada paso comparo $L[i]$ y $R[j]$
+    \item Inserto el menor en el array resultado
+    \item Avanzo únicamente el puntero del elemento insertado
+\end{itemize}
+\end{block}
+
+
+    
+\end{frame}
+
+\begin{frame}[fragile]{MergeSort}
+
+\begin{minted}[fontsize=\small]{c++}
+vector<int> merge(const vector<int>& L, const vector<int>& R) {
+    vector<int> A; int i = 0, j = 0;
+    while (i < L.size() && j < R.size()) {
+        if (L[i] <= R[j]) {
+            A.push_back(L[i]); i++;
+        } else {
+            A.push_back(R[j]); j++;
+        }
+    }
+    while (i < L.size()) {
+        A.push_back(L[i]); i++;
+    }
+    while (j < R.size()) {
+        A.push_back(R[j]); j++;
+    }
+    return A;
+}
+\end{minted}
+\pause
+\begin{block}{}
+Orden de $\Theta(l + r)$
+\end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{MergeSort}
+
+\begin{minted}[fontsize=\small]{c++}
+vector<int> mergeSort(const vector<int>& A) {
+    int n = (int)A.size();
+    if (n <= 1) return A;
+
+    int mid = n / 2;
+    vector<int> L(A.begin(), A.begin() + mid);
+    vector<int> R(A.begin() + mid, A.end());
+    L = mergeSort(L);
+    R = mergeSort(R);
+    return merge(L, R);
+}
+\end{minted}
+
+\begin{itemize}
+    \item Trabajo recursivo: $2t(n/2)$
+    \item Merge: $\Theta(l + r)$, pero $l+r = n$. Luego $\Theta(n)$
+    \item Copias y otro trabajo constante: $\Theta(n)$
+    \item \textbf{Total:} $t(n)=2t(n/2) + \Theta(n)\in\Theta(n\log n)$
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{QuickSort}
+
+\begin{block}{Idea principal}
+\begin{itemize}
+    \item Ordenamos un elemento aleatorio dentro del array
+    \[
+    \text{(} \le \text{ pivote)} \;\;\;|\;\;\; \text{pivote}\;\;\;|\;\;\; \text{(} > \text{ pivote)}
+    \]
+    \item Ordenamos los elementos a la izquierda del elemento ordenado de manera recursiva
+    \item Ordenamos los elementos a la derecha del elemento ordenado de manera recursiva
+\end{itemize}
+\end{block}
+    
+\end{frame}
+
+\begin{frame}[fragile]{QuickSort}
+
+\begin{minted}[fontsize=\tiny]{c++}
+// ordena el pivote y devuelve su posición
+int pivote(vector<int>& arr, int left, int right, mt19937& rng) {
+    uniform_int_distribution<int> dist(left, right);
+    int pivot_index = dist(rng);
+
+    swap(arr[left], arr[pivot_index]);  // mover pivote al inicio
+    int pivot = arr[left];
+
+    int i = left + 1;
+    int j = right;
+
+    while (true) {
+        // Avanzar i
+        while (i <= right && arr[i] <= pivot) {
+            i++;
+        }
+
+        // Retroceder j
+        while (arr[j] > pivot) {
+            j--;
+        }
+
+        if (i < j) {
+            swap(arr[i], arr[j]);
+        } else {
+            break;
+        }
+    }
+
+    // Colocar el pivote en su posición definitiva
+    swap(arr[left], arr[j]);
+    return j;
+}
+\end{minted}
+    
+\end{frame}
+
+% Requiere: \usepackage{tikz}
+% (Opcional) \usetikzlibrary{arrows.meta,positioning}
+
+\begin{frame}[fragile]{QuickSort}
+
+\begin{minted}[fontsize=\small]{c++}
+void quick_sort(vector<int>& arr, int left, int right, mt19937& rng) {
+    if (left < right) {
+        int pi = pivote(arr, left, right, rng);
+        quick_sort(arr, left, pi - 1, rng);
+        quick_sort(arr, pi + 1, right, rng);
+    }
+}
+\end{minted}
+
+El tiempo es:
+\begin{itemize}
+    \item $t(n)=t(n_l) + t(n_r) + \Theta(n)$
+    \item Donde los tamaños de entrada $n_l$ y $n_r$ depende de donde haya caído el pivote
+    \item El orden de seleccionar al pivote es $\Theta(n)$
+    \item El peor y mejor caso depende de dónde caiga el pivote
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{QuickSort}
+
+Se puede demostrar (no lo vamos a hacer):
+\begin{itemize}
+    \item El peor caso se da cuando el pivote siempre cae el primero o el último. De modo que 
+    $$t(n)=t(n-1) + \Theta(n)\in\Theta(n^2)$$
+    \item El mejor caso se da cuando el pivote cae aproximadamente en el medio:
+    $$t(n)=2t(n/2) + \Theta(n)\in\Theta(n\log n)$$
+\end{itemize}
+\pause
+\begin{block}{}
+Lo interesante del QuickSort es el tiempo esperado o promedio. Se puede demostrar que es $\Theta(n\log n)$.
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{QuickSort}
+
+Como el pivote se coge de manera aleatoria, ¿cuál sería la posición esperada?
+
+ $$P(p\text{ esté en la posición }0)=\frac{1}{n}$$
+    $$\dots$$
+    $$P(p\text{ esté en la posición }n-1)=\frac{1}{n}$$
+
+    Por tanto, la posición esperada es:
+
+\[
+\sum_{i=0}^{n-1} P(p \text{ esté en la posición } i)\cdot i
+= \sum_{i=0}^{n-1} \frac{1}{n}\cdot i
+= \frac{1}{n}\sum_{i=0}^{n-1} i
+= \frac{1}{n}\cdot \frac{(n-1)n}{2}
+= \frac{n-1}{2}.
+\]
+
+\begin{block}{}
+En otras palabras, la posición esperada del pivote es aproximadamente el centro. Así pues, intuitivamente e informalmente...
+
+$$t_p(n) \approx 2t_p(n/2) + \Theta(n)\in\Theta(n\log n)$$
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Comparación: QuickSort vs MergeSort}
+
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Propiedad} & \textbf{QuickSort} & \textbf{MergeSort} \\
+\hline
+Mejor caso & $\Theta(n \log n)$ & $\Theta(n \log n)$ \\
+\hline
+Caso esperado & $\Theta(n \log n)$ & $\Theta(n \log n)$ \\
+\hline
+Peor caso & $\Theta(n^2)$ & $\Theta(n \log n)$ \\
+\hline
+\end{tabular}
+\end{center}
+
+
+\begin{block}{Conclusión}
+\begin{itemize}
+    \item QuickSort suele ser más rápido en práctica porque:
+    \begin{itemize}
+        \item Es \emph{in-place} (no necesita memoria auxiliar grande)
+        \item Tiene mejor localidad de caché (trabaja sobre el mismo array)
+        \item El coste constante oculto en $n\log n$ es menor
+    \end{itemize}
+    \item MergeSort garantiza $n \log n$ en todos los casos
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Problema de selección}
+
+\begin{block}{Problema}
+Dado un array de $n$ enteros y una posición $s\leq n-1$, devolver un entero $r$ tal que, si el array estuviera ordenado, el entero a devolver ocuparía la posición $s$.
+
+Dados
+
+\[
+A = [7, 2, 9, 4, 1, 6], \, s=2
+\]
+
+Si ordenamos el array:
+
+\[
+[1, 2, 4, 6, 7, 9]
+\]
+
+\pause
+
+El elemento que ocupa la posición $s = 2$
+(contando desde 0) es:
+
+\[
+r = 4
+\]
+
+Caso de uso específico: encontrar la mediana
+
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Problema de selección}
+
+\begin{block}{Solución ingénua}
+\begin{itemize}
+    \item Ordenamos el array
+    \item Devolvemos el elemento en la posición $s$
+\end{itemize}
+
+$t(n)\in\Theta(n\log n)\dots$ demasiado cara para ordenar solo un elemento...
+\end{block}
+
+\pause
+\begin{block}{Solución basada en el pivote}
+Similar a la búsqueda binaria:
+\begin{itemize}
+    \item Ejecuto el pivote
+    \item Comparo $s$ con la posición del pivote $p$
+    \item Si $s=p$, he terminado. En caso contrario me voy por la izquierda o por la derecha
+\end{itemize}
+    
+\end{block}
+
+
+    
+\end{frame}
+
+\begin{frame}[fragile]{Problema de selección}
+
+\begin{minted}[fontsize=\small]{c++}
+int seleccion_pivote(vector<int>& arr, int left, int right, int s, mt19937& rng) {
+    int pi = pivote(arr, left, right, rng);
+    if (pi == s) {
+        return arr[s];
+    } else if (pi > s) {
+        return seleccion_pivote(arr, left, pi - 1, s, rng);
+    } else { // pi < s
+        return seleccion_pivote(arr, pi + 1, right, s, rng);
+    }
+}
+
+\end{minted}
+
+
+\end{frame}
+
+\begin{frame}{Problema de selección}
+
+El tiempo es:
+$$t(n) = t(n_p) + \Theta(n)$$
+
+\begin{itemize}
+    \item Peor caso: en cada paso el pivote siempre escoge el mínimo y $s=n-1$: $t(n)=t(n-1) + \Theta(n) \in\Theta(n^2)$
+    \item Mejor caso: se encuentra el elemento a la primera $\Theta(n)$
+    \item Caso promedio/esperado: se puede demostrar que $t_p(n)\in\Theta(n)$
+\end{itemize}
+    
+    
+\end{frame}

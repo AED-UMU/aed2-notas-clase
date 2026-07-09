@@ -1,0 +1,692 @@
+
+
+\section{Ecuaciones de recurrencia}
+
+\subsection{Tiempo en algoritmos recurrentes}
+
+\begin{frame}[fragile]{Introducción}
+
+\begin{itemize}
+    \item Es normal que un algoritmo se base en procedimientos auxiliares, haga llamadas recursivas o reduzca el tamaño del problema progresivamente, por lo que su tiempo $t(n)$ se expresará en función de $t(n-1)$, $t(n-2)$, $t(n/2)$, etc.
+
+    \item \textbf{Ejemplo.} Imprimir todas las secuencias binarias de longitud $n$:
+
+    \begin{minted}[linenos,fontsize=\small]{c++}
+void binary_strings(int n, string prefix = "") {
+        if (n == 0) {
+            cout << prefix << endl;
+            return;
+        }
+        binary_strings(n - 1, prefix + "0");
+        binary_strings(n - 1, prefix + "1");
+    }
+    \end{minted}
+    \pause
+
+    Al medir el tiempo obtenemos:
+    \begin{equation}
+        t(n)=
+        \begin{cases}
+        c_2+c_3+c_4, & \text{si } n = 0,\\[6pt]
+        c_2 + 2\,t(n-1), & \text{si } n > 0 .
+        \end{cases}
+        \label{eq:tbinstrings}
+    \end{equation}
+    
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Medición de tiempos en algoritmos recurrentes}
+Veamos otros ejemplos:
+\begin{minted}[fontsize=\small, linenos]{cpp}
+int fibonacci_recursive(int n) {
+    if (n == 0 || n == 1) {
+        return n;
+    }
+    return fibonacci_recursive(n - 1) + fibonacci_recursive(n - 2);
+}
+\end{minted}
+    \begin{minted}[linenos,fontsize=\small]{cpp}
+void mergesort(vector<int>& a, int left, int right) {
+    // Caso base: 0 o 1 elemento
+    if (left >= right) {
+        return;
+    }
+    int mid = left + (right - left) / 2;
+    mergesort(a, left, mid); 
+    mergesort(a, mid + 1, right);
+    merge(a, left, mid, right); // funcion de la forma an + b
+}
+\end{minted}
+\end{frame}
+
+\subsection{Ecuaciones $t(n)=at(n-b) + C$}
+
+\begin{frame}{Ecuaciones $t(n)=at(n-b) + C$}
+
+\begin{block}{Teorema}
+Sea $t(n)=at(n-b)+C$ con caso base $t(n)\in\Theta(1)$ para $n\le n_0$. Entonces,
+
+\begin{itemize}
+    \item Si $a>1$
+    \[
+\boxed{t(n)\in\Theta\left(a^{n/b}\right)}
+\]
+\item Si $a=1$
+\[
+\boxed{t(n)\in\Theta(n)}
+\]
+\item Si $0<a<1$
+\[
+\boxed{t(n)\in\Theta(1)}
+\]
+\end{itemize}
+
+
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Ecuaciones $t(n)=at(n-b) + C$}
+
+
+Método de expansión de recurrencias:
+\[
+\begin{aligned}
+t(n) &= at(n-b)+C \\
+     &= a\big(at(n-2b)+C\big)+C \\
+     &= a^2t(n-2b)+aC+C \\
+     &= a^3t(n-3b)+a^2C+aC+C \\
+     &\ \ \vdots \\
+     &= a^kt(n-kb)+C\sum_{i=0}^{k-1}a^i
+\end{aligned}
+\]
+
+    
+\end{frame}
+
+\begin{frame}{Ecuaciones $t(n)=at(n-b) + C$}
+
+Si $a=1$ entonces
+
+$$t(n) = a^kt(n-kb)+C\sum_{i=0}^{k-1}a^i=t(n-kb) + Ck$$
+
+$t(n-kb)$ llegará al caso base cuando (es decir la recursividad para) cuando $n-kb\le n_0$. El primer $k$ que cumple eso es:
+
+\[
+\hat k=\left\lceil\frac{n-n_0}{b}\right\rceil \in \Theta(n)
+\]
+
+Por tanto,
+
+$$t(n) = \Theta(1) + C\hat k = \Theta(1) + C\cdot \Theta(n) \in \Theta(n)$$
+
+
+    
+\end{frame}
+
+\begin{frame}{Ecuaciones $t(n)=at(n-b) + C$}
+
+Si $a\neq 1$ y $a>1$ entonces
+
+$$t(n) = a^kt(n-kb)+C\sum_{i=0}^{k-1}a^i=a^kt(n-kb) + C\frac{a^k-1}{a-1}$$
+
+$t(n-kb)$ llegará al caso base cuando (es decir la recursividad para) cuando $n-kb\le n_0$. El primer $k$ que cumple eso es:
+
+\[
+\hat k=\left\lceil\frac{n-n_0}{b}\right\rceil
+\]
+
+%[
+%\frac{n}{b} - \frac{n_0}{b}
+%;\le;
+%k^*
+%;<;
+%\frac{n}{b} - \frac{n_0}{b} + 1
+%]
+
+Además es fácil ver que $a^{\hat{k}}\in\Theta(a^{n/b})$. Por tanto,
+
+$$t(n) = \Theta(1)a^{\hat k} + C\frac{a^{\hat k}-1}{a-1} = \Theta(a^{n/b})$$
+
+
+    
+\end{frame}
+
+\begin{frame}{Ecuaciones $t(n)=at(n-b) + C$}
+
+Si $a\neq 1$ y $0<a<1$,  cuando $n\rightarrow \infty$, $\hat k \rightarrow \infty$ y, por tanto,
+
+$$\frac{a^{\hat k}-1}{a-1} \rightarrow \frac{1}{1 - a}$$
+$$t(n) = \Theta(1)a^{\hat k} + C\frac{a^{\hat k}-1}{a-1} \rightarrow C'$$
+
+
+así pues, $t(n)\in \Theta(1)$
+    
+\end{frame}
+
+\begin{frame}[fragile]{Ecuaciones $t(n)=at(n-b) + C$}
+
+Este algorimo:
+\begin{minted}[linenos,fontsize=\small]{c++}
+void binary_strings(int n, string prefix = "") {
+        if (n == 0) {
+            cout << prefix << endl;
+            return;
+        }
+        binary_strings(n - 1, prefix + "0");
+        binary_strings(n - 1, prefix + "1");
+    }
+\end{minted}
+es $\Theta(2^n)$
+    
+\end{frame}
+
+\begin{frame}[fragile]{Ecuaciones $t(n)=at(n-b) + C$}
+
+El peor caso del algoritmo:
+\begin{minted}[linenos,fontsize=\small]{cpp}
+int busqueda_lineal_recursiva(const vector<int>& arr, int x, int n) {
+    // Caso base: solo queda arr[0]
+    if (n == 0) {
+        if (arr[0] == x) {
+            return 0;
+        } else {
+            return -1;
+        }
+    }
+    // Comprobar el elemento actual
+    if (arr[n] == x) {
+        return n;
+    }
+    // Llamada recursiva
+    return busqueda_lineal_recursiva(arr, x, n - 1);
+}
+\end{minted}
+es $\Theta(n)$
+    
+\end{frame}
+
+\subsection{Ecuaciones con componentes $t(n) = at(n/b) + f(n)$}
+
+\begin{frame}{Árbol de recurrencias}
+
+\begin{block}{}
+El árbol de recurrencias es una técnica informal para mostrar el comportamiento asintótico de una función de la forma:
+\[
+t(n)=
+\begin{cases}
+\Theta(1), & \text{si } n \le n_0,\\[4pt]
+a\,t\!\left(\dfrac{n}{b}\right) + f(n), & \text{si } n > n_0.
+\end{cases}
+\]
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Árbol de recurrencias}
+
+Asumimos, para facilitar los cálculos, $n_0=1$ (para otro $n_0$, la altura cambiaría pero el comportamiento asintótico sería el mismo).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  >=Latex,
+  every node/.style={font=\small},
+  lab/.style={inner sep=1pt},
+  dot/.style={circle, fill, inner sep=1.2pt},
+  cost/.style={lab, anchor=west},
+  scale=0.7
+]
+
+% --- Nodos principales (3 primeros niveles, estilo CLRS con "...") ---
+\node (r) at (0,0) {$f(n)$};
+
+\node (c1) at (-4,-1.6) {$f(n/b)$};
+\node (c2) at (0,-1.6)  {$f(n/b)$};
+\node (c3) at (4,-1.6)  {$f(n/b)$};
+\node (dots1) at (2,-1.6) {$\cdots$};
+
+\draw (r) -- (c1);
+\draw (r) -- (c2);
+\draw (r) -- (c3);
+
+% Etiqueta "a" como en el libro (indicando aridad)
+\node[lab] at (0,-0.65) {$a$};
+
+\node (g11) at (-5.2,-3.2) {\tiny$f(n/b^2)$};
+\node (g12) at (-4,-3.2)   {\tiny$f(n/b^2)$};
+\node (g13) at (-2.8,-3.2) {\tiny$f(n/b^2)$};
+
+\node (g21) at (-1.2,-3.2) {\tiny$f(n/b^2)$};
+\node (g22) at (0,-3.2)    {\tiny$f(n/b^2)$};
+\node (g23) at (1.2,-3.2)  {\tiny$f(n/b^2)$};
+
+\node (g31) at (2.8,-3.2)  {\tiny$f(n/b^2)$};
+\node (g32) at (4,-3.2)    {\tiny$f(n/b^2)$};
+\node (g33) at (5.2,-3.2)  {\tiny$f(n/b^2)$};
+
+\foreach \p/\q in {c1/g11,c1/g12,c1/g13, c2/g21,c2/g22,c2/g23, c3/g31,c3/g32,c3/g33}{
+  \draw (\p) -- (\q);
+}
+\node[lab] at (-4,-2.25) {$a$};
+\node[lab] at (0,-2.25) {$a$};
+\node[lab] at (4,-2.25) {$a$};
+
+% --- Puntos suspensivos verticales y “hojas” Theta(1) ---
+\node (vdots) at (0,-4.7) {$\vdots$};
+
+% Una fila de hojas (representativa)
+\foreach \x in {-5.2,-4.0,-2.8,-1.2,0,1.2,2.8,4.0,5.2}{
+  \node (leaf\x) at (\x,-6.2) {$\Theta(1)$};
+  \draw[densely dotted] (\x,-3.45) -- (\x,-5.85);
+}
+
+% Brace inferior indicando número de hojas ~ n^{log_b a}
+\draw[decorate, decoration={brace, amplitude=6pt}]
+  (-5.6,-6.75) -- (5.6,-6.75)
+  node[midway, below=7pt] {$\approx n^{\log_b a}$};
+
+% --- Marcador de altura a la izquierda: log_b n ---
+\draw[->] (-6.9,0.3) -- (-6.9,-6.5);
+\node[lab, anchor=east] at (-7.0,-3.1) {$\approx\log_b n$};
+
+% --- Columna derecha: coste por nivel (como CLRS) ---
+% Líneas horizontales punteadas desde cada nivel hacia la derecha
+\draw[dashed] (r) -- (7,0);
+\draw[dashed] (c3) -- (7,-1.6);
+\draw[dashed] (g33) -- (7,-3.2);
+\node (leaf5) at (5.6,-6.75) {};
+\draw[dashed] (leaf5.2) -- (7,-6.2);
+
+\node[cost] at (7.2,0)   {$f(n)$};
+\node[cost] at (7.2,-1.6){$a\,f(n/b)$};
+\node[cost] at (7.2,-3.2){$a^2\,f(n/b^2)$};
+\node[cost] at (7.2,-6.2){$\Theta\!\big(n^{\log_b a}\big)$};
+
+% --- Total abajo derecha ---
+\node[cost] at (1.3,-8.0) {$\text{Total: }\ \Theta\!\big(n^{\log_b a}\big)\;+\;\displaystyle\sum_{j=0}^{\log_b n-1} a^j\,f\!\left(\frac{n}{b^j}\right)$};
+
+\end{tikzpicture}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}{Árbol de recurrencias}
+
+Si tenemos $n_0$ arbitrario:
+\begin{itemize}
+    \item Trabajo en las hojas:
+    \[
+    \Theta\!\left(\left(\frac{n}{n_0}\right)^{\log_b a}\right)
+    \]
+    \item Trabajo en los niveles internos:
+    \[
+    \sum_{j=0}^{h-1} a^j\,f\!\left(\frac{n}{b^j}\right),
+    \qquad
+    h = \left\lceil \log_b\!\left(\frac{n}{n_0}\right)\right\rceil.
+    \]
+\end{itemize}
+
+Total:
+\[
+    \Theta\!\left(\left(\frac{n}{n_0}\right)^{\log_b a}\right) + \sum_{j=0}^{h-1} a^j\,f\!\left(\frac{n}{b^j}\right)
+    \]
+    
+\end{frame}
+
+\begin{frame}{Árbol de recurrencias}
+
+\begin{itemize}
+    \item Si se asume $n_0$ constante y que el trabajo en el caso base es $\Theta(1)$, el comportamiento asintótico es el mismo que asumir que $n_0=1$.
+    \item Por tanto, sin pérdida de generalidad, \textit{nos olvidamos del caso base} y se puede asumir que:
+
+    $$t(n) \approx\Theta\!\big(n^{\log_b a}\big)\;+\;\displaystyle\sum_{j=0}^{\log_b n-1} a^j\,f\!\left(\frac{n}{b^j}\right)$$
+    
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Árbol de recurrencias: ejemplos}
+
+Mergesort es un algoritmo que recibe como entrada en array y lo ordena. En el siguiente tema veremos que el tiempo es $$t(n) = 2t(n/2) + C_1n + C_2.$$
+
+Aplicando la fórmula anterior con $a=b=2$, $f(n)=  C_1n + C_2$ del árbol de recurrencias ($\ \Theta\!\big(n^{\log_b a}\big)\;+\;\displaystyle\sum_{j=0}^{\log_b n-1} a^j\,f\!\left(\frac{n}{b^j}\right)$) y desarrollando la misma, se tiene que el tiempo es  
+
+$$\boxed{t(n)\in\Theta(n\log n)}$$
+
+    
+\end{frame}
+
+\begin{frame}{Teorema maestro}
+
+El análisis mediante árboles de recurrencias conduce, bajo ciertas
+hipótesis, al siguiente resultado clásico, conocido como Teorema Maestro:
+\begin{block}{Teorema}
+
+{\tiny Supongamos que $t(n)$ satisface la recurrencia
+\[
+t(n) = at\!\left(\frac{n}{b}\right) + f(n),
+\]
+para enteros positivos $a \ge 1$ y $b > 1$. Entonces se cumple:
+\begin{enumerate}
+    \item Si $f(n) \in O(n^c)$ y $\log_b a > c$, entonces
+    \[
+    t(n) \in \Theta\!\left(n^{\log_b a}\right).
+    \]
+
+    \item Si $f(n) \in \Theta(n^c)$ y $\log_b a = c$, entonces
+    \[
+    t(n) \in \Theta\!\left(n^{\log_b a}\log n\right).
+    \]
+
+    \item Si $f(n) \in \Omega(n^c)$ y $\log_b a < c$, entonces
+    \[
+    t(n) \in \Theta(f(n)).
+    \]
+\end{enumerate}
+}
+
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Teorema maestro}
+
+\begin{block}{Teorema: intuición y regla mnemotécnica}
+{\tiny
+ Supongamos que $t(n)$ satisface la recurrencia
+\[
+t(n) = at\!\left(\frac{n}{b}\right) + f(n),
+\]
+para enteros positivos $a \ge 1$ y $b > 1$. Entonces se cumple:
+\begin{enumerate}
+    \item Si la recursión puede más, entonces
+    \[
+    t(n) \in \Theta\!\left(n^{\log_b a}\right).
+    \]
+
+    \item Si la recursión y $f(n)$ están empatadas, entonces
+    \[
+    t(n) \in \Theta\!\left(n^{\log_b a}\log n\right).
+    \]
+
+    \item Si $f(n)$ puede más que la recursión, entonces
+    \[
+    t(n) \in \Theta(f(n)).
+    \]
+\end{enumerate}
+}
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Teorema maestro: ejemplo}
+
+El tiempo del Mergesort es $$t(n) = 2t(n/2) + C_1n + C_2.$$
+
+Donde, $a=2 =b$ y $f(n)=C_1n + C_2.$ Aplicando el teorema maestro tenemos que $c=\log_22=1$ y $f(n)\in\Theta(n^c)$, entonces la recursión y $f(n)$ empatan; y
+$$t(n)\in \Theta(n\log n).$$
+    
+\end{frame}
+
+\begin{frame}{Teorema de la $b-$armónica}
+
+Desafortunadamente, en
+\[
+t(n) = a\,t(n/b) + f(n)
+\]
+solo tiene sentido si $n$ es una potencia de $b$, ya que $t(n)$ es una función
+\[
+t : \mathbb{N} \rightarrow \mathbb{R}^+.
+\]
+Sin embargo, en la práctica lo normal es encontrarse recurrencias definidas para
+cualquier tamaño entero de entrada, por ejemplo:
+\[
+t(n) = a\, t\!\left(\left\lfloor \frac{n}{b} \right\rfloor\right) + f(n)
+\quad\text{o bien}\quad
+t(n) = a\, t\!\left(\left\lceil \frac{n}{b} \right\rceil\right) + f(n).
+\]
+
+E incluso expresiones del tipo
+\[
+t(n)
+=
+t\!\left(\left\lceil \frac{n}{2} \right\rceil\right)
++
+t\!\left(\left\lfloor \frac{n}{2} \right\rfloor\right)
++
+f(n),
+\]
+o variantes similares, que aparecen cuando el problema se divide en subproblemas
+cuyos tamaños no son exactamente iguales.
+    
+\end{frame}
+
+\begin{frame}{Teorema de la $b-$armónica}
+
+Sin embargo, la intuición nos dice que:
+
+$$\left\lfloor \frac{n}{b} \right\rfloor \approx \frac{n}{b}\approx\left\lceil \frac{n}{b} \right\rceil$$
+
+de modo que:
+$$t\left(\left\lfloor \frac{n}{b} \right\rfloor\right) \approx t\left(\frac{n}{b}\right)\approx t\left(\left\lceil \frac{n}{b} \right\rceil\right)$$
+
+El teorema de la $b-$armónica, indirectamente, resuelve este problema:
+
+\begin{block}{Teorema}
+Sea $b \ge 2$ un entero y $f \colon \mathbb{N} \to \mathbb{R}^+$ una función que es no decreciente a partir de un valor (o eventualmente no decreciente) y $f(bn) \in O(f(n))$ (es $b$-armónica), y $t \colon \mathbb{N} \to \mathbb{R}^+$ es eventualmente no decreciente tal que $t(n) \in \Theta\!\left(f(n) |\,n \text{ es potencia de } b\right)$, entonces $t(n) \in \Theta(f)$.    
+\end{block}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Teorema de la $b-$armónica: ejemplo}
+
+\begin{minted}[linenos,fontsize=\small]{cpp}
+void mergesort(vector<int>& a, int left, int right) {
+    // Caso base: 0 o 1 elemento
+    if (left >= right) {
+        return;
+    }
+    int mid = left + (right - left) / 2;
+    mergesort(a, left, mid); 
+    mergesort(a, mid + 1, right);
+    merge(a, left, mid, right); // funcion de la forma an + b
+}
+\end{minted}
+
+Como puede ocurrir que el array tenga tamaño impar, se hace la divisón entera. Por tanto, el tiempo del mergesort es:
+
+$$t(n) = t(\lfloor n/2 \rfloor) + t(\lceil n/2 \rceil) + C_1n + C_2$$
+
+
+\end{frame}
+
+\begin{frame}{Teorema de la $b-$armónica: ejemplo}
+
+Si suponemos que $n$ es potencia de 2 entonces 
+$$\left\lfloor \frac{n}{2} \right\rfloor = \frac{n}{2} =\left\lceil \frac{n}{2} \right\rceil$$
+y, por tanto,
+$$t(n) = 2t(n/2) + C_1n + C_2.$$
+Usando el teorema maestro, ya vimos que ese tiempo es $\Theta(n\log n)$. No obstante, estamos suponiendo que $n$ es potencia de 2. Así pues, el tiempo es
+$$\Theta(n\log n |\, n\text{ es potencia de }2)$$
+Si usamos el teorema anterior, podemos quitar el condicional ya que
+\begin{itemize}
+    \item $t(n)$ (con el techo y suelo) es eventualmente no decreciente (se demuestra por inducción fuerte)\footnote{podéis asumir que esto siempre es cierto. Todas las ecuaciones de este estilo que nos encontremos de en la asignatura serán eventualmente no decrecientes}
+    \item $n\log n$ es creciente (y, en consecuencia, eventualmente no decreciente)
+    \item $n\log n$ es $2-$armónica ya que $2n\log 2n=2n\log 2 + 2n \log  \in \Theta(n\log n)$
+\end{itemize}
+
+
+\end{frame}
+
+
+\subsection{Recurrencias tipo fibonacci}
+
+\begin{frame}{Recurrencias tipo fibonacci}
+
+\begin{block}{Recurrencias tipo fibonacci}
+Las recurrencias tipo fibonacci son de la forma:
+\[t(n) =
+\begin{cases}
+D_0, & n = 0 \\
+D_1, & n = 1 \\
+\vdots \\
+D_{k-1}, & n = k-1 \\
+\displaystyle \sum_{i=1}^{k} t(n-i) + C, & n \ge k
+\end{cases}\]
+con $1<k<n$ constante.
+\end{block}
+
+Estas recurrencias son exponenciales y tiene forma $\Theta(c^n).$
+
+\textbf{NOTA.} Se puede calcular el $c$ pero no lo vamos a ver. Lo que sí vamos a ver es una \textit{intuición} de por qué este tipo de recursiones son exponenciales.
+    
+\end{frame}
+
+\begin{frame}{Recurrencias tipo fibonacci}
+
+\begin{block}{Proposición}
+Las recurrencias tipo fibonacci son $\Omega((\sqrt[k]{k})^n)$. En otras palabras, sus crecimientos son, al menos, exponenciales.
+\end{block}
+
+\pause
+
+Para ver eso basta darse cuenta que (se cumple para un $n$ suficientemente grande $n\geq n_0$ ya que $t(n)$ es eventualmente no decreciente):
+$$t(n)= t(n-1) + t(n-2) + t(n-3) + \dots + t(n -k) + C \geq kt(n-k) + C$$
+
+De manera que, la función 
+\[
+s(n)=
+\begin{cases}
+m, & 0\le n<k,\\
+k\cdot s(n-k)+C, & n\ge k,
+\end{cases}
+\]
+con $m=\min_{0\le i<k} D_i$ acota inferiormente a $t(n)$.
+
+Como $k>1$, ya vimos que $s(n)=ks(n-k) + C\in\Theta(k^{n/k})=\Theta((\sqrt[k]{k})^n)$. Por tanto:
+$$t(n) \in \Omega((\sqrt[k]{k})^n)$$.
+    
+\end{frame}
+
+\begin{frame}[fragile]{Recurrencias tipo fibonacci: ejemplo}
+Algoritmo para sacar el término $n-$ésimo de fibonacci:
+
+\begin{minted}[fontsize=\small, linenos]{cpp}
+int fibonacci_recursive(int n) {
+    if (n == 0 || n == 1) {
+        return n;
+    }
+    return fibonacci_recursive(n - 1) + fibonacci_recursive(n - 2);
+}
+\end{minted}
+
+\[
+\boxed{
+\begin{aligned}
+t(0) &= D_0 , \quad n = 0 \\
+t(0) &= D_1 , \quad n = 1 \\
+t(n) &= t(n-1) + t(n-2) + C, \quad n \ge 2
+\end{aligned}}
+\]
+
+En este caso $t(n)\in \Omega((\sqrt[2]{2})^n) \approx \Omega((\sqrt[2]{2})^n) \approx \Omega(1.41^n)$. En realidad, se puede demostrar que $t(n)\in\Theta(\varphi^n)$ donde $\varphi=\frac{1+\sqrt{5}}{2}$ es el número áureo.
+
+    
+\end{frame}
+
+
+\subsection{Ejemplos de repaso}
+
+\begin{frame}[fragile]{Contar el número de 1s}
+
+\begin{minted}[fontsize=\tiny, linenos]{cpp}
+int contarUnos(const vector<int>& arr, int inicio, int fin) {
+    // Caso base: si el rango tiene 0 elementos
+    if (inicio > fin) return 0;
+    // Caso base: si el rango tiene 1 elemento
+    if (inicio == fin) return (arr[inicio] == 1) ? 1 : 0;
+    // Caso base: si el rango tiene 2 elementos
+    if (fin - inicio == 1) {
+        int count = 0;
+        if (arr[inicio] == 1) count++;
+        if (arr[fin] == 1) count++;
+        return count;
+    }
+    // Dividir en 3 partes
+    int longitud = fin - inicio + 1;
+    int tercio = longitud / 3;
+    int medio1 = inicio + tercio;
+    int medio2 = inicio + 2 * tercio;
+    // contar recursivamente en cada tercio
+    int parte1 = contarUnos(arr, inicio, medio1 - 1);
+    int parte2 = contarUnos(arr, medio1, medio2 - 1);
+    int parte3 = contarUnos(arr, medio2, fin);
+    // sumar los resultados de las 3 partes
+    return parte1 + parte2 + parte3;
+}
+\end{minted}
+
+\begin{itemize}
+    \item Da la forma de $t(n)$ para todo $n$ (funciones con suelo y techo)
+    \item Supón $n=3^k$, ¿cuál es el orden? ¿se puede quitar la condición?
+    \item ¿Mejora la versión iterativa?
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Contar subconjuntos de un conjunto de $n$ elementos}
+
+\begin{minted}[fontsize=\small, linenos]{cpp}
+long long contar_subconjuntos(int n) {
+    // Caso base: conjunto vacío
+    if (n == 0) {
+        return 1;  
+    }
+    // Para el elemento n:
+    //  - no lo coges
+    //  - lo coges
+    return contar_subconjuntos(n - 1) + contar_subconjuntos(n - 1);
+}
+\end{minted}
+
+\begin{itemize}
+    \item El algoritmo recorre todos los subconjuntos de un conjunto de tamaño $n$ y los va contando. Algo de la forma...
+    \begin{minted}[fontsize=\tiny, linenos]{cpp}
+    int cont = 0;
+    for (conjunto s: subconjuntos(A))
+        ++ cont;
+\end{minted}
+    
+    Sabiendo eso, da un orden inferior razonable del algoritmo
+    \item Calcula la función $t(n)$
+    \item Orden exacto de $t(n)$
+\end{itemize}
+
+    
+\end{frame}
+
+\begin{frame}{Cota de Strassen}
+
+El algoritmo de Strassen es un algoritmo eficiente que multiplica matrices $n\times n$ y su tiempo $t(n)$ admite la siguiente cota superior para un $n$ suficientemente grande:
+
+\[s(n) =
+\begin{cases}
+D, & n \leq n_0 \\
+\displaystyle 7\cdot s(\lceil n/2\rceil)+ f(n), & n > n_0
+\end{cases}\]
+con $f(n)\in \Theta(n^2)$.
+
+\begin{itemize}
+    \item Supón que $n=2^k$ y calcula el orden condicional de $s(n)$.
+    \item ¿Se puede quitar la condición?
+    \item ¿Cuál es la $O$ de Strassen?
+    \item ¿Es Strassen asintóticamente mejor que el algoritmo iterativo de multiplicación de matrices?
+\end{itemize}
+    
+\end{frame}
+
+
+

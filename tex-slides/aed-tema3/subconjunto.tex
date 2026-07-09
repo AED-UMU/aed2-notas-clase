@@ -1,0 +1,331 @@
+\section{Suma del subconjunto}
+\begin{frame}{Suma del subconjunto}
+
+\begin{block}{Descripción del problema}
+Dado un conjunto de números $A$, encontrar un subconjunto (si existe) que sume $M$. Por ejemplo, para
+$$A=\{13, 11, 7\}, M=20$$
+El subconjunto $\{13,7\}$ suma $20$.
+$$A=\{13, 11, 7\}, M=8$$
+No existe ningún subconjunto.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Suma del subconjunto}
+
+Supongamos los elementos de $A=\{a_0,\dots,a_{n-1}\}$ numerados de $0$ a $n-1$ y sea $M$ el número a sumar.
+%\pause
+\begin{itemize}
+    \item Primer paso para aplicar backtracking: tenemos que definir la tupla solución $s$ que contenga las decisiones (y, como consecuencia, tendremos el tipo de árbol).
+    %\pause
+    \item $s=(x_0,\dots,x_{n-1})$ tal que $x_i=1$ si el elemento $a_i$ se coge y $0$ en caso contrario. Esto formará un árbol binario.
+    %\pause
+    \item Inicializamos todo a $-1$: $s_0 = (-1,\dots,-1)$. En este contexto $-1$ quiere decir que el elemento $a_i$ no ha sido investigado.
+\end{itemize}
+
+
+
+    
+\end{frame}
+
+\begin{frame}[fragile]{Suma del subconjunto}
+
+Estamos ante un problema de decisión (donde nos basta con una solución):
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>;
+Solucion backtracking_decision() {
+    int nivel = 0;
+    vector<int> s = s_0;
+
+    while (nivel != -1) {
+
+        // 1) Generar hermano
+        generar(nivel, s);
+
+        // 2) Si es solución → terminar
+        if (solucion(nivel, s)) {
+            return s;
+        }
+
+        // 3) Si puede seguir bajando → avanzar nivel
+        if (criterio(nivel, s)) {
+            ++nivel;
+        } else {
+
+            // 4) Retroceder hasta encontrar nodo con hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s);
+            }
+        }
+    }
+    return nullopt; 
+}
+    
+\end{minted}
+\end{frame}
+
+\begin{frame}[fragile]{Suma del subconjunto}
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>;
+Solucion subset_sum_bt(const vector<int>& A, int M) {
+    if (A.empty()) return nullopt;
+    vector<int> s(A.size(), -1);
+    int nivel = 0;
+    
+    while (nivel != -1) {
+
+        // 1) generar un hermano en el nivel actual
+        generar(nivel, s);
+
+        // 2) si he encontrado solución termino
+        if (solucion(nivel, s, A, M)) {
+            return s;
+        }
+
+        // 3) si puedo llegar a solución bajando
+        if (criterio(nivel, s, A, M)) {
+            ++nivel;
+        } else {
+            // 4) retroceder hasta encontrar nodo con más hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s);
+            }
+        }
+    }
+    return nullopt;
+}
+    
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Suma del subconjunto}
+
+\begin{minted}[fontsize=\tiny]{c++}
+
+bool masHermanos(int nivel, const vector<int>& s) {
+    return s[nivel] == 0;
+}
+void generar(int nivel, vector<int>& s) {
+    ++s[nivel];
+}
+
+void retroceder(int& nivel, vector<int>& s) {
+    s[nivel] = -1;
+    --nivel;
+}
+bool solucion(int nivel, const vector<int>& s,
+                            const vector<int>& A, int M) {
+    if (nivel != (int)A.size() - 1) return false;
+    int suma = 0;
+    for (int i = 0; i < (int)A.size(); ++i)
+        if (s[i] == 1) suma += A[i];
+
+    return suma == M;
+}
+bool criterio(int nivel, const vector<int>& s, const vector<int>& A, int M) {
+    int suma = 0;
+    for (int i = 0; i <= nivel; ++i)
+        if (s[i] == 1) suma += A[i];
+
+    return suma <= M && nivel < (int)A.size() - 1;
+}
+    
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Suma del subconjunto}
+
+Este algoritmo podemos optimizarlo añadiendo una variable auxiliar que va almancenando la suma actual. Así nos ahorramos hacer dos bucles de tamaño \texttt{nivel} en cada nodo.
+
+\vspace{5pt}
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>;
+Solucion subset_sum_bt(const vector<int>& A, int M) {
+    if (A.empty()) return nullopt;
+    vector<int> s(A.size(), -1);
+    int nivel = 0;
+    int sum = 0; // suma actual
+    
+    while (nivel != -1) {
+        // 1) generar un hermano en el nivel actual
+        generar(nivel, s, sum, A);
+        // 2) si he encontrado solución termino
+        if (solucion(nivel, sum, M, A.size())) {
+            return s;
+        }
+        // 3) si puedo llegar a solución bajando
+        if (criterio(nivel, sum, M, A.size())) {
+            ++nivel;
+        } else {
+        // 4) retroceder hasta encontrar nodo con más hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s, sum, A);
+            }
+        }
+    }
+    return nullopt;
+}
+
+\end{minted}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Suma del subconjunto}
+\begin{minted}[fontsize=\tiny]{c++}
+void generar(int nivel, vector<int>& s, int& sum, const vector<int>& A) {
+    int oldValue = s[nivel];
+    ++s[nivel];
+    // si pasa de 0 a 1, sumamos el valor correspondiente
+    if (oldValue == 0 && s[nivel] == 1) {
+        sum += A[nivel];
+    }
+}
+
+void retroceder(int& nivel, vector<int>& s, int& sum, const vector<int>& A) {
+    // si el nivel actual es 1, tenemos que restar a sum al deshacer
+    if (s[nivel] == 1) {
+        sum -= A[nivel];
+    }
+    s[nivel] = -1;
+    --nivel;
+}
+bool solucion(int nivel, int sum, int M, int size) {
+    if (nivel != size - 1) return false;
+    return sum == M;
+}
+bool criterio(int nivel, int sum, int M, int size) {
+    return sum <= M && nivel < size - 1;
+}
+\end{minted}
+\end{frame}
+
+\begin{frame}{Suma del subconjunto: tiempo}
+
+En el peor caso:
+\begin{itemize}
+    \item Se recorre todo el árbol.
+    \item Cada nodo del árbol:
+    \begin{itemize}
+        \item se \texttt{genera} una vez (coste $\Theta(1)$)
+        \item se \texttt{retrocede} una vez (coste $\Theta(1)$)
+        \item se evalúa el \texttt{criterio} (coste $\Theta(1)$)
+        \item se evalúa \texttt{solucion} una vez (coste $\Theta(1)$)
+    \end{itemize}
+    \item Trabajo por nodo: $\Theta(1)$
+    \item El número de nodos del árbol binario completo de altura $n$ es de orden $\Theta(2^n)$
+    \item $t_M(n)\in \Theta(2^n)$
+\end{itemize}
+    
+\end{frame}
+
+
+\begin{frame}[fragile]{Suma del subconjunto: enumeración}
+
+Si quisiéramos devolver todos los subconjuntos que sumen $M$, estaríamos ante un problema de enumeración (tenemos que devolver todas las soluciones):
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Soluciones = vector<vector<int>>;
+Soluciones subset_sum_bt(const vector<int>& A, int M) {
+    Soluciones soluciones;
+    if (A.empty()) return soluciones;
+    vector<int> s(A.size(), -1);
+    int nivel = 0;
+    int sum = 0; // suma actual
+    
+    while (nivel != -1) {
+
+        // 1) generar un hermano en el nivel actual
+        generar(nivel, s, sum, A);
+
+        // 2) si he encontrado solución, la guardamos y continuamos
+        if (solucion(nivel, sum, M, A.size())) {
+            soluciones.push_back(s);
+        }
+
+        // 3) si puedo llegar a solución bajando
+        if (criterio(nivel, sum, M, A.size())) {
+            ++nivel;
+        } else {
+            // 4) retroceder hasta encontrar nodo con más hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s, sum, A);
+            }
+        }
+    }
+    return soluciones;
+}
+    
+\end{minted}
+
+\end{frame}
+
+\begin{frame}[fragile]{Suma del subconjunto: recursivo}
+Versión recursiva de backtracking:
+\begin{minted}[fontsize=\tiny]{c++}
+bool encontrarSuma(const vector<int>& A, int M, int indice, vector<int>& actual) {
+    // Caso base 1: Si el objetivo es 0, hemos encontrado el subconjunto
+    if (M == 0) {
+        return true;
+    }
+
+    // Caso base 2: Si nos pasamos del objetivo o nos quedamos sin números
+    if (indice >= A.size() || M < 0) {
+        return false;
+    }
+
+    // INCLUIR el elemento actual A[indice]
+    actual.push_back(A[indice]); 
+    if (encontrarSuma(A, M - A[indice], indice + 1, actual)) {
+        return true; 
+    }
+
+    // backtrack
+    actual.pop_back(); 
+
+    // EXCLUIR el elemento actual e intentar con el siguiente 
+    return encontrarSuma(A, M, indice + 1, actual);
+}
+\end{minted}
+
+\begin{itemize}
+    \item Peor caso: se exploran todas las combinaciones posibles $t(n)=2t(n-1) + C \in \Theta(2^n)$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Suma del subconjunto con fracciones discretas}
+
+\begin{block}{Descripción del problema}
+    
+
+Dado un conjunto de números $A=\{a_1,\dots,a_n\}$, encontrar una selección 
+$x_i \in \left\{0, \frac{1}{2}, 1\right\}$ (no cogerlo, cogerlo la mitad y cogerlo) tal que:
+
+\[
+\sum_{i=1}^{n} x_i a_i = M
+\]
+
+
+
+Por ejemplo, para
+\[
+A=\{13, 11, 7\}, \quad M=22
+\]
+
+Una posible solución es:
+\[
+13 \cdot 1 + 11 \cdot \frac{1}{2} + 7 \cdot \frac{1}{2} = 22
+\]
+\end{block}
+\begin{enumerate}
+    \item Escoger la forma de las $s$
+    \item Escoger el esquema de backtracking
+    \item Implementar las funciones genéricas (\texttt{generar}, \texttt{criterio}, etc.)
+\end{enumerate}
+
+\end{frame}
+    

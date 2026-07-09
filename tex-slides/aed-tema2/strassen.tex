@@ -1,0 +1,168 @@
+\section{Strassen y cota de complejidad de un problema}
+
+\begin{frame}[fragile]{Multiplicación de matrices}
+
+\begin{block}{Problema:} Multiplicar matrices cuadradas $n$ x $n$: $C = A \cdot B$
+\end{block}
+
+\begin{itemize}
+    \item En la matriz resultante, cada $C[i,j]=\sum_{k=1}^n A[i,k]B[k,j]$.
+    \item Método clásico (algoritmo iterativo) es $\Theta(n^3)$:
+    %for i:= 1 to N do
+    %    for j:= 1 to N do
+    %        suma:= 0
+    %        for k:= 1 to N do
+    %            suma:= suma + a[i,k]*b[k,j]
+    %        end
+    %        c[i, j]:= suma
+    %    end
+    %end
+\begin{minted}[fontsize=\small]{c++}
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            int suma = 0;
+            for (int k = 0; k < n; k++) {
+                suma += a[i][k] * b[k][j];
+            }
+            c[i][j] = suma;
+        }
+    }
+\end{minted}
+\end{itemize}
+\begin{block}{}
+Hay que mejorar $\Theta(n^3)$ con DyV...
+\end{block}
+
+\end{frame}
+
+
+
+\begin{frame}{Multiplicación DyV naive (idea)}
+Por simplicidad supongamos que $n=2^k$, y sea $m=n/2$. Partimos las matrices en 4 submatrices $\frac{n}{2}$ x $\frac{n}{2}$ de modo que $C = A \cdot B$ se puede expresar como:
+
+\[
+\begin{pmatrix}
+C_{11} & C_{12} \\
+C_{21} & C_{22}
+\end{pmatrix}
+=
+\begin{pmatrix}
+A_{11} & A_{12} \\
+A_{21} & A_{22}
+\end{pmatrix}
+\;
+\begin{pmatrix}
+B_{11} & B_{12} \\
+B_{21} & B_{22}
+\end{pmatrix}
+\]
+Donde:
+
+\begin{align*}
+C_{11} &= A_{11}B_{11} + A_{12}B_{21} \\
+C_{12} &= A_{11}B_{12} + A_{12}B_{22} \\
+C_{21} &= A_{21}B_{11} + A_{22}B_{21} \\
+C_{22} &= A_{21}B_{12} + A_{22}B_{22}
+\end{align*}
+
+
+\end{frame}
+
+\begin{frame}{Orden de Multiplicación DyV naive}
+
+\begin{itemize}
+    \item \textbf{Dividir:} crear $A_{11}$,$A_{12}$,$A_{21}$,$A_{22}$,$B_{11}$,$B_{12}$,$B_{21}$ y $B_{22}$
+     cuesta $O(n^2)$ (copias de sub-matrices).
+    \item \textbf{Resolver:} realiza \textbf{8} multiplicaciones recursivas de tamaño $n/2$:
+\begin{align*}
+A_{11}B_{11},  A_{12}B_{21}, \\
+A_{11}B_{12},  A_{12}B_{22}, \\
+A_{21}B_{11},  A_{22}B_{21}, \\
+A_{21}B_{12},  A_{22}B_{22}
+\end{align*}
+    \item \textbf{Combinar:} Sumar los resultados para obtener $C_{11}$,$C_{12}$,$C_{21}$ y $C_{22}$, lleva $\Theta(n^2)$
+\end{itemize}
+
+\vspace{0.2cm}
+
+Por tanto, la recurrencia es:
+\[
+t(n)=8t(n/2)+O(n^2)
+\]
+
+Aplicamos el teorema maestro, con $a=8$, $b=2$ y $c=2$:
+\[
+t(n)\in \Theta(n^3)
+\]
+\textbf{Conclusión:} asintóticamente, mismo orden que la multiplicación clásica iterativa.
+\end{frame}
+
+\begin{frame}{Strassen}
+
+\begin{block}{Idea principal}
+Reducir el número de subproblemas a $7$ para objener un orden mejor que $\Theta(n^3)$:
+\end{block}
+Se consigue redefiniendo $C_{11}$,$C_{12}$,$C_{21}$ y $C_{22}$ como:   
+\[
+\begin{array}{c@{\qquad}c@{\qquad}c}
+\begin{aligned}
+C_{11} &= P + S - T + U \\
+C_{12} &= R + T \\
+C_{21} &= Q + S \\
+C_{22} &= P + R - Q + U
+\end{aligned}
+&
+\text{donde...}
+&
+\begin{aligned}
+P &= (A_{11} + A_{22})(B_{11} + B_{22}) \\
+Q &= (A_{12} + A_{22}) B_{11} \\
+R &= A_{11} (B_{12} - B_{22}) \\
+S &= A_{22} (B_{21} - B_{11}) \\
+T &= (A_{11} + A_{12}) B_{22} \\
+U &= (A_{21} - A_{11})(B_{11} + B_{12}) \\
+V &= (A_{12} - A_{22})(B_{21} + B_{22})
+\end{aligned}
+\end{array}
+\]
+\end{frame}
+
+\begin{frame}{Orden de Strassen}
+
+\begin{itemize}
+    \item \textbf{Dividir:} crear $A_{11}$,$A_{12}$,$A_{21}$,$A_{22}$,$B_{11}$,$B_{12}$,$B_{21}$ y $B_{22}$
+     cuesta $O(n^2)$ (copias de sub-matrices).
+    \item \textbf{Resolver:} realiza \textbf{7} multiplicaciones recursivas de tamaño $n/2$: $P$, $Q$, $R$, $S$, $T$, $U$ y $V$.
+    \item \textbf{Combinar:} Sumar los resultados para obtener $C_{11}$,$C_{12}$,$C_{21}$ y $C_{22}$, lleva $\Theta(n^2)$
+\end{itemize}
+
+\vspace{0.2cm}
+
+Por tanto, la recurrencia es:
+\[
+t(n)=7t(n/2)+O(n^2)
+\]
+Aplicamos el teorema maestro, con $a=7$, $b=2$ y $c=2$:
+\[
+t(n)\in \Theta(n^{\log_27}) \approx \Theta(n^{2,807})
+\]
+\end{frame}
+
+\begin{frame}{Cota de complejidad de un problema}
+
+\begin{block}{Definición:}
+Se llama \textit{cota de complejidad de un problema} al orden del algoritmo más rápido posible que resuelve el problema    
+\end{block}
+
+¿Y cuál es el algoritmo más rápido? A menudo no se sabe, se pueden ir encontrando mejores algoritmos...
+
+\begin{itemize}
+\item Algoritmo clásico: $\Theta(n^3)$
+\item V. Strassen (1969): $\Theta(n^{2,807})$
+\item V. Pan (1984): $\Theta(n^{2,795})$
+\item D. Coppersmith y S. Winograd (1990): $\Theta(n^{2,376})$
+\item ...
+\item V. Vassilevska (2014): $\Theta(n^{2,373})$
+\end{itemize}
+
+\end{frame}

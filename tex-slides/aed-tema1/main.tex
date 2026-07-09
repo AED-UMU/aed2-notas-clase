@@ -1,0 +1,190 @@
+% COMPILAR CON: XeLaTeX o LuaLaTeX
+\documentclass[aspectratio=169]{beamer}
+
+% -------------------------
+%    ESPAÑOL + UTF8
+% -------------------------
+\usepackage{polyglossia}
+\usepackage{emoji}
+\usepackage{minted}
+\setmainlanguage{spanish}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing}
+
+% -------------------------
+%     FUENTE + EMOJIS
+% -------------------------
+\usepackage{fontspec}
+\setmainfont{Nunito} % o la que prefieras
+\setbeamertemplate{section in toc}[sections numbered]
+% Para emojis (usar una fuente válida del sistema)
+
+
+% -------------------------
+%     COLORES SUAVES
+% -------------------------
+\definecolor{softBg}{HTML}{F6F0F6}
+\definecolor{pastelA}{HTML}{7ABFD3}
+\definecolor{pastelB}{HTML}{E9CFE4}
+\definecolor{softText}{HTML}{2E2E2E}
+
+\setbeamercolor{background canvas}{bg=softBg}
+\setbeamercolor{normal text}{fg=softText}
+
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{footline}{
+  \hfill
+  {\color{softText}\scriptsize \insertframenumber/\inserttotalframenumber}
+  \hspace{0.5cm}
+}
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{section title}\Huge\insertsection}%
+    \vfill
+  \end{frame}
+}
+\AtBeginSubsection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{subsection title}\Large\insertsubsection}
+    \vfill
+  \end{frame}
+}
+
+
+% -------------------------
+%     BLOQUES
+% -------------------------
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamercolor{block title}{fg=white,bg=pastelA}
+\setbeamercolor{block body}{bg=white,fg=softText}
+
+% -------------------------
+%     DOCUMENTO
+% -------------------------
+\title{Tema 1: Análisis de algoritmos}
+\subtitle{Algoritmos y Estructuras de Datos II}
+\author{\emoji{teacher} Joaquín Cervera López\\ \emoji{teacher} José Antonio Hernández López}%\thanks{No somos primos}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \thispagestyle{empty}
+\end{frame}
+
+% -------------------------
+
+\begin{frame}{Programa de teoría AED \emoji{open-book}}
+\begin{itemize}
+    \item Parte I: Estructuras de Datos
+    \begin{enumerate}
+        \item Abstracciones y especificaciones
+        \item Conjuntos y diccionarios
+        \item Representación de conjuntos mediante árboles
+        \item Grafos
+    \end{enumerate}
+    \item Parte II: Algoritmos
+    \begin{enumerate}
+        \item \textbf{Análisis de algoritmos} 
+        \item Divide y vencerás
+        \item Backtracking
+        \item Programación dinámica
+        \item Algoritmos voraces
+    \end{enumerate}
+\end{itemize}
+\end{frame}
+
+% -------------------------
+
+\begin{frame}{Objetivo del tema \emoji{bullseye}}
+\begin{block}{}
+El \textbf{objetivo de este tema} es aprender a medir la \textbf{eficiencia de un algoritmo}. Especialmente, mediremos el \textbf{tiempo}.
+\end{block}
+\end{frame}
+
+\begin{frame}{Ejemplo motivacional I \emoji{star}}
+
+
+Tenemos que comprobar si un número aparece en una array ordenado. Dos estudiantes proponen soluciones distintas:
+
+\begin{itemize}
+    \item Programa A: búsqueda tradicional
+    \item Programa B: búsqueda binaria
+\end{itemize}
+
+¿Cuál es mejor?
+
+\pause
+
+\vspace{5pt}
+
+Dada una entrada de 2 billones, supongamos que el elemento no está en el array:
+\begin{itemize}
+    \item El programa A tarda segundos
+    \item El programa B milésimas de segundos
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo motivacional II \emoji{star}}
+
+Calcular el término $n-$ésimo de Fibonacci:
+
+\begin{minted}[linenos,fontsize=\scriptsize]{C++}
+int fibonacci_1(int n) {
+    if (n <= 1)
+        return n;
+    return fib_exp(n - 1) + fib_exp(n - 2);
+}
+int fibonacci_2(int n) {
+    if (n == 0 || n == 1)
+        return n;
+    int fnm2 = 0;   // F(n-2)
+    int fnm1 = 1;   // F(n-1)
+    int fn;
+    for (int i = 2; i <= n; ++i) {
+        fn = fnm1 + fnm2;
+        fnm2 = fnm1;
+        fnm1 = fn;
+    }
+    return fn;
+}
+\end{minted}
+
+¿Cuál es mejor?
+
+\pause
+\begin{block}{}
+En este tema veremos que el primero es horroroso y el segundo está bien (aunque se puede mejorar).
+\end{block}
+    
+\end{frame}
+
+% -------------------------
+
+\begin{frame}{Roadmap \emoji{world-map}}
+    \tableofcontents
+\end{frame}
+
+% -------------------------
+
+\input{tiempo}
+
+\input{asintoticas}
+
+\input{recurrencias}
+
+\input{analisis-exp}
+
+\end{document}
+
+

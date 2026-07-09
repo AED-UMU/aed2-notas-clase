@@ -1,0 +1,370 @@
+% ---------------------------------------------------------------------------
+\section{Notaciones asintóticas}
+% ---------------------------------------------------------------------------
+
+% ---------------------------------------------------------------------------
+\begin{frame}{¿Por qué las necesitamos?}
+
+\begin{itemize}
+    \item Dado un algoritmo, ya sabemos sacar su tiempo (mejor, peor o promedio)
+    \item Sin embargo, ese tiempo:
+    \begin{itemize}
+        \item Depende de constantes
+        \item Suma varios componentes que son irrelevantes para tamaños de entrada $n$ grandes
+    \end{itemize}
+    \pause
+    \item Notaciones asintóticas: Indican como crece el tiempo:
+        \begin{itemize}
+            \item Sin considerar constantes (factores externos) y para
+            \item tamaños de entrada suficientemente grandes (asintóticamente)
+        \end{itemize}
+    \item Notaciones que usaremos: 
+        \begin{itemize}
+            \item $O(f)$: Orden de complejidad de $f$
+            \item $\Omega(f)$: Orden inferior u omega de $f$
+            \item $\Theta(f)$: Orden exacto de $f$
+        \end{itemize}
+\end{itemize}
+\pause
+\begin{block}{}
+Estas notaciones nos permiten categorizar y comparar algoritmos que resuelven el mismo problema.
+\end{block}
+
+\end{frame}
+
+% -------------------------
+\subsection{Definiciones}
+% -------------------------
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Orden de complejidad de $f$: $O(f)$}
+\begin{block}{}
+Dada $f \colon \mathbb{N} \to \mathbb{R}^{+}$, $O(f)$ es el conjunto de  funciones de $\mathbb{N}$ en $\mathbb{R}^{+}$ acotadas superiormente por un múltiplo real positivo de $f$, para valores de $n$ suficientemente grandes:
+\begin{equation*}
+    O(f) = \left\{\, t : \mathbb{N} \to \mathbb{R}^{+} \;\middle|\; \exists d \in \mathbb{R}^{+},\, \exists n_{0} \in \mathbb{N},\, \forall n \ge n_{0} : t(n) \le d \cdot f(n) \right\}
+    \label{eq:orden}
+\end{equation*}
+\end{block}
+
+\pause
+
+\begin{itemize}
+    \item $O(f)$ es un \textbf{conjunto de funciones}
+    \item Informalmente $t(n)\in O(f)$ significa que $t(n)$ no crece más rápido que $f(n)$ asintóticamente (para un $n$ suficientemente grande)
+    \item La definición de $O(\cdot)$ permite eliminar las constantes y los términos irrelevantes:
+    $$t(n) = an^2 + bn + n \log_2 n + c \Rightarrow t(n) \in O(n^2)$$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Orden de complejidad: representación gráfica}
+
+Por ejemplo, que
+$$3n+7\in O(n)$$
+significa que existen un $n_0$ y $d$ constantes tal que, para todo $n\geq n_0$ se tiene que 
+$$3n+7\leq d\cdot n.$$
+Un ejemplo sería $d=4$ y $n_0=7$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{onotation_demo_0_20.pdf}
+\end{figure}
+
+    
+\end{frame}
+
+\begin{frame}{Propiedades de $O$}
+
+Propiedades \textit{básicas}:
+\begin{itemize}
+    \item $t\in O(t)$
+    \item $t\in O(f)$ si y solo si $O(t)\subseteq O(f)$
+    \item $O(f)=O(t)$ si y solo si $f \in O(t)$ y $t \in O(f)$
+    \item (Transitividad) Si $f \in O(g)$ y $g \in O(h)$, entonces $f \in O(h)$.
+\end{itemize}
+
+\pause
+
+Propiedades \textit{útiles}:
+\begin{itemize}
+    \item $O(c)=O(d)$ para todo par de constantes positivas
+    \item $O(af)= O(f)$ con $a$ constante.
+    \item Si $f \in O(g)$, entonces $O(f + g)=O(g)$
+    \item Si $$\lim_n\frac{f(n)}{g(n)}=0$$ entonces $f \in O(g)$.
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Consecuencias de las propiedades}
+
+\begin{itemize}
+    \item Todas las constantes positivas cumplen que $O(c)=O(1).$
+    \item $O(p) = O(q)$ si $p$ y $q$ son polinomios del mismo grado. Además, si $p$ es de grado $k$, entonces $O(p)=O(n^k)$.
+    \item Algunas relaciones entre órdenes frecuentes:
+        \begin{eqnarray*}
+            O(1) \subset O(\log n) \subset O(n) \subset O(n·\log n) \subset
+            O(n·(\log n)^2) \subset O(n^{1.001...}) \nonumber\\
+            \subset O(n^2) \subset O(n^3) \subset ...
+	           \subset O(2^n) \subset O(n!) \subset O(n^n)
+        \end{eqnarray*}
+    \item ¿Dónde va $O(3^n)$? ¿Y $O(n^3 2^n)$?
+    \item ¿Cuál es el orden de...
+    $$t(n) = an^2 + bn + n \log_2 n + c $$
+\end{itemize}
+    
+\end{frame}
+
+
+
+\begin{frame}{Orden inferior de $f$: $\Omega(f)$}
+\begin{block}{}
+Dada $f \colon \mathbb{N} \to \mathbb{R}^{+}$, $\Omega(f)$ es el conjunto de funciones de $\mathbb{N}$ en $\mathbb{R}^{+}$ acotadas inferiormente por un múltiplo real positivo de $f$, para valores de $n$ suficientemente grandes:
+\begin{equation*}
+    \Omega(f) = \left\{\, t : \mathbb{N} \to \mathbb{R}^{+} \;\middle|\; \exists c \in \mathbb{R}^{+},\, \exists n_{0} \in \mathbb{N},\, \forall n \ge n_{0} : t(n) \ge c \cdot f(n) \right\}
+    \label{eq:ordenOmega}
+\end{equation*}
+\end{block}
+
+\pause
+
+\begin{itemize}
+    \item $\Omega(f)$ es un \textbf{conjunto de funciones}
+    \item Informalmente $t(n)\in \Omega(f)$ significa que $t(n)$ crece al menos tan rápido como $f(n)$ asintóticamente (para un $n$ suficientemente grande)
+    \item La definición de $\Omega(\cdot)$ permite ignorar constantes y términos irrelevantes:
+    $$t(n) = an^2 + bn + n \log_2 n + c \Rightarrow t(n) \in \Omega(n^2)$$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Propiedades de $\Omega$}
+
+Propiedades \textit{básicas}:
+\begin{itemize}
+    \item $t \in \Omega(t)$
+    \item $t\in \Omega(f)$ si y solo si $\Omega(t)\supseteq \Omega(f)$
+    \item $\Omega(f)=\Omega(t)$ si y solo si $f \in \Omega(t)$ y $t \in \Omega(f)$
+    \item $t\in O(f)$ si y solo si $f\in\Omega(t)$
+    \item (Transitividad) Si $f \in \Omega(g)$ y $g \in \Omega(h)$, entonces $f \in \Omega(h)$
+\end{itemize}
+
+\pause
+
+Propiedades \textit{útiles}:
+\begin{itemize}
+    \item $\Omega(c)=\Omega(d)$ para todo par de constantes positivas
+    \item $\Omega(af)= \Omega(f)$ con $a$ constante positiva.
+    \item Si $f \in \Omega(g)$ (o $g\in O(f)$) , entonces $\Omega(f + g)=\Omega(f)$
+    \item Si $$\lim_{n\to\infty}\frac{f(n)}{g(n)}=\infty$$ entonces $f \in \Omega(g)$.
+\end{itemize}
+    
+\end{frame}
+
+
+\begin{frame}{Consecuencias de las propiedades}
+
+\begin{itemize}
+    \item Todas las constantes positivas cumplen que $\Omega(c)=\Omega(1).$
+    \item $\Omega(p) = \Omega(q)$ si $p$ y $q$ son polinomios del mismo grado. Además, si $p$ es de grado $k$, entonces $\Omega(p)=\Omega(n^k)$.
+    \item Algunas relaciones entre órdenes frecuentes:
+        \begin{eqnarray*}
+            \Omega(1) \supset \Omega(\log n) \supset \Omega(n) \supset \Omega(n·\log n) \supset
+            \Omega(n·(\log n)^2) \supset \Omega(n^{1.001...}) \nonumber\\
+            \supset \Omega(n^2) \supset \Omega(n^3) \supset ...
+	           \supset \Omega(2^n) \supset \Omega(n!) \supset \Omega(n^n)
+        \end{eqnarray*}
+    \item ¿Dónde va $\Omega(3^n)$? ¿Y $\Omega(n^3 2^n)$?
+    \item ¿Cuál es el orden de...
+    $$t(n) = an^2 + bn + n \log_2 n + c $$
+\end{itemize}
+    
+\end{frame}
+
+
+
+
+
+\begin{frame}{Orden exacto de $f$: $\Theta(f)$}
+\begin{block}{}
+Dada $f \colon \mathbb{N} \to \mathbb{R}^{+}$, $\Theta(f)$ es el conjunto de funciones de $\mathbb{N}$ en $\mathbb{R}^{+}$ acotadas superior e inferiormente por un múltiplo real positivo de $f$, para valores de $n$ suficientemente grandes:
+\begin{equation*}
+    \Theta(f) = \left\{\, t : \mathbb{N} \to \mathbb{R}^{+} \;\middle|\;
+    \exists c_1,c_2 \in \mathbb{R}^{+},\, \exists n_{0} \in \mathbb{N},\, 
+    \forall n \ge n_{0} :
+    c_1 f(n) \le t(n) \le c_2 f(n)
+    \right\}
+\end{equation*}
+\end{block}
+
+\pause
+
+\begin{itemize}
+    \item $\Theta(f)= O(f) \cap \Omega(f)$
+    \item $\Theta(f)$ es un \textbf{conjunto de funciones}
+    \item Informalmente $t(n)\in \Theta(f)$ significa que $t(n)$ crece al mismo ritmo asintótico que $f(n)$
+    \item La definición de $\Theta(\cdot)$ elimina constantes y términos irrelevantes:
+    $$t(n) = an^2 + bn + n \log_2 n + c \Rightarrow t(n) \in \Theta(n^2)$$
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Propiedades de $\Theta$}
+
+Propiedades \textit{básicas}:
+\begin{itemize}
+    \item $t \in \Theta(f)$ si y solo si $f \in \Theta(t)$
+    \item $t \in \Theta(f)$ si y solo si $t \in O(f)$ y $f \in O(t)$
+    \item (Transitividad) Si $f \in \Theta(g)$ y $g \in \Theta(h)$, entonces $f \in \Theta(h)$
+    %\item Dadas $f$ y $g$ de $\mathbb{N}$ en $\mathbb{R}^{+}$, $O(f)=O(g) \Leftrightarrow \Theta(f)=\Theta(g) \Leftrightarrow f \in \Theta(g) \Leftrightarrow \Omega(f)=\Omega(g)$
+\end{itemize}
+
+\pause
+
+Propiedades \textit{útiles}:
+\begin{itemize}
+    \item $\Theta(c)=\Theta(d)$ para todo par de constantes positivas
+    \item $\Theta(af)= \Theta(f)$ con $a$ constante positiva
+    \item Si $f \in O(g)$, entonces $\Theta(f + g)=\Theta(g)$
+    \item Si $$\lim_{n\to\infty}\frac{f(n)}{g(n)} = c \in \mathbb{R}^{+}$$ entonces $f \in \Theta(g)$
+\end{itemize}
+    
+\end{frame}
+
+
+\begin{frame}{Consecuencias de las propiedades}
+
+\begin{itemize}
+    \item Todas las constantes positivas cumplen que $\Theta(c)=\Theta(1).$
+    \item $\Theta(p) = \Theta(q)$ si $p$ y $q$ son polinomios del mismo grado. Además, si $p$ es de grado $k$, entonces $\Theta(p)=\Theta(n^k)$.
+    \item A diferencia de los contuntos $O(\cdot)$ o $\Omega(\cdot)$, los órdenes exactos no admiten comparaciones con $\subset$.
+    \item ¿Cuál es el orden exacto de...
+    $$t(n) = an^2 + bn + n \log_2 n + c $$
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Órdenes de un algoritmo}
+
+\begin{block}{Orden de un algoritmo}
+Dado un algoritmo donde $t_m(n),t_M(n)$ denota el tiempo en el mejor y peor caso:
+\begin{itemize}
+    \item Si $t_m(n)\in\Omega(f(n))$, se dice que el algoritmo es $\Omega(f(n))$
+    \item Si $t_M(n)\in O(f(n))$, se dice que el algoritmo es $O(f(n))$
+    \item Si existe una función $f(n)$ tal que el algoritmo es $\Omega(f(n))$ y $O(f(n))$, se dice que el algoritmo tiene orden exacto $\Theta(f(n))$
+    \item Si no existe ninguna función $f(n)$ tal que el algoritmo sea simultáneamente
+$\Omega(f(n))$ y $O(f(n))$, se dice que el algoritmo \textbf{no tiene orden exacto}.
+En este caso, el mejor y el peor caso pertenecen a clases asintóticas distintas.
+\end{itemize}
+    
+\end{block}
+
+\textbf{Ejemplos.}
+
+\begin{itemize}
+    \item La búsqueda con centinela no tiene orden exacto
+    \item El algoritmo iterativo que calcula el término $n-$ésimo de Fibonacci tiene orden $\Theta(n)$
+\end{itemize}
+    
+\end{frame}
+
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Repasando las definiciones de órdenes}
+Ejemplos. ¿Cuáles son ciertas y cuáles no?
+\begin{table}
+    \centering
+    \begin{tabular}{ccc}
+        $3n^2 \in O(n^2)$       & $n^2 \in O(n^3)$      & $n^3 \in O(n^2)$ \\
+        $3n^2 \in \Omega(n^2)$  & $n^2 \in \Omega(n^3)$ & $n^3 \in \Omega(n^2)$ \\
+        $3n^2 \in \Theta(n^2)$  & $n^2 \in \Theta(n^3)$ & $n^3 \in \Theta(n^2)$ \\
+        $2^{n+1} \in O(2^n)$    & $(2+1)^n \in O(2^n)$  & $(2+1)^n \in \Omega(2^n)$ \\
+        $O(n) \in O(n^2)$       & $(n+1)! \in O(n!)$    & $n^2 \in O(n!!)$ \\
+    \end{tabular}
+\end{table}
+\end{frame}
+
+\begin{frame}{Conclusiones}
+
+\begin{itemize}
+    \item Cuando medimos un tiempo, podemos abstraernos de constantes y términos sin importancia mediante el \textbf{ritmo de crecimiento}
+    \item Las notaciones asintóticas $O,\Omega, \Theta$ es la forma de formalizarlo
+    \item $O(\cdot),\Omega(\cdot), \Theta(\cdot)$ son conjuntos, pero es común encontrarse este abuso de notación:
+    $$t(n)=n^2 + \Theta(n).$$
+    Esto quiere decir que el tiempo es la suma de dos funciones, una es $n^2$ y otra que pertenece a $\Theta(n)$ (ritmo de crecimiento lineal).
+\end{itemize}
+    
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\subsection{Notaciones multivariable y condicionales}
+% ---------------------------------------------------------------------------
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Notaciones multivariable}
+\begin{itemize}
+\item El tiempo de ejecución puede depender de más de un tamaño de entrada, por lo que en general tendremos que trabajar con funciones $f \colon \mathbb{N}^m \to \mathbb{R}^{+}$.
+\item Ejemplo, $t(n,l) = l \cdot n^2$
+\item Podemos extender los conceptos de $O(f)$, $\Omega(f)$ y $\Theta(f)$ al caso multivariable. 
+\item Por ejemplo, para $O(f)$, dada $f \colon \mathbb{N}^m \to \mathbb{R}^{+}$, $O(f)$ es el conjunto de  funciones de $\mathbb{N}^n$ en $\mathbb{R}^{+}$ acotadas superiormente por un múltiplo real positivo de $f$, para valores de $(n_1, n_2, \dots, n_m)$ suficientemente grandes:
+    \begin{block}{}
+    \begin{equation*}
+    \begin{aligned}
+    O(f) = \left\{\, t : \mathbb{N}^m \to \mathbb{R}^{+} \;\middle|\; \exists d \in \mathbb{R}^{+},\, 
+    \exists n_1,\dots,n_m \in \mathbb{N},\, \right. \\
+    \left.
+    \forall k_1 \ge n_1,\dots,k_m \ge n_m  :\;
+    t(k_1,\dots,k_m) \le d \cdot f(k_1,\dots,k_m)
+    \right\}
+    \label{eq:ordenmultivar}
+    \end{aligned}
+    \end{equation*}
+    \end{block}
+\item Las propiedades se siguen cumpliendo.
+\item Para calcular órdenes, la clave es ver qué términos acotan a otros, teniendo en cuenta que en general $O(n) \neq O(m)$. Ejemplo: $nmr+mr^2+nr+n^3+n^2r$, $O(\text{?})$.
+    
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Notaciones multivariable}
+
+Un ejemplo es BPA y BPP de grafos. En AED1 se vio que el tiempo era:
+$$t(|V|,|E|)=k_1|V| + k_2|E| + k_3$$
+
+\begin{itemize}
+    \item Para cada nodo de $V$ se hace un trabajo constante $k_1$
+    \item Para cada arista de $E$ se hace un trabajo constante $k_2$
+    \item $k_3$ recoge el trabajo de inicialización
+\end{itemize}
+
+Se puede demostrar que $t(|V|,|E|)\in\Theta(|V| + |E|).$
+
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Notaciones condicionales}
+\begin{itemize}
+\item En algunos casos interesa estudiar el tiempo sólo para ciertos tamaños de entrada.
+\item Ejemplo: Algoritmo de búsqueda binaria: Si $n$ es potencia de 2 ($n=2^k$) el estudio se simplifica.
+\item Por este motivo es interesante hacer la siguiente definición:\\
+\textbf{Orden condicionado de $f(n)$: $O(f | P)$}: Dada una función $f \colon \mathbb{N} \to \mathbb{R}^{+}$, y un predicado $P \colon \mathbb{N} \to \mathbb{B}$, definimos $O(f | P)$, el orden de $f$ según $P$,  como el conjunto de  funciones de $\mathbb{N}$ en $\mathbb{R}^{+}$ acotadas superiormente por un múltiplo real positivo de $f$, para valores de $n$ suficientemente grandes que cumplan el predicado $P$:
+\begin{block}{}
+
+    $$O(f | P) = \left\{\, t : \mathbb{N} \to \mathbb{R}^{+} \;\middle|\; \exists d \in \mathbb{R}^{+},\, \exists n_{0} \in \mathbb{N},\, \forall n \ge n_{0} : P(n) \Rightarrow t(n) \le d \cdot f(n) \right\}$$
+
+\end{block}    
+\item Se pueden dar definiciones análogas para $\Omega(f | P)$ y $\Theta(f | P)$.
+\item Ejemplo: Algoritmo de búsqueda binaria: $O(\log n | n=2^k\text{ para un }k\geq0)$.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Notaciones condicionales}
+Si suponemos que $n=2^k$, los cálculos se simplifican:
+\begin{minted}[linenos,fontsize=\small]{c++}
+void ejemplo_simple(int n) {
+    int cont = 0;
+    for (int i = 1; i <= n; i *= 2) {
+        ++cont;
+    }
+}
+\end{minted}
+
+Este algoritmo es $\Theta(\log n|n=2^k).$
+\end{frame}

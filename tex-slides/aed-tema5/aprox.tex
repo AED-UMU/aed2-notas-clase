@@ -1,0 +1,190 @@
+\section{Aproximaciones voraces}
+\subsection{El problema del viajante \emoji{airplane}}
+
+\begin{frame}{El problema del viajante \emoji{airplane}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos un grafo completo no dirigido $G=(V,E)$ donde cada arista $e$ tiene un peso $w(e)$.
+    \item \textbf{Objetivo:} Encontrar el ciclo hamiltoniano de peso mínimo.
+\end{itemize}
+\end{block}
+\pause
+Este problema es NP-completo, pero podemos da una buena solución con una heurística voraz...
+    
+\end{frame}
+
+\begin{frame}{El problema del viajante \emoji{airplane}}
+
+\begin{center}
+  \includegraphics[scale=0.8]{grafo.png}  
+\end{center}
+    
+\end{frame}
+
+
+
+\begin{frame}{El problema del viajante \emoji{airplane}}
+
+Algoritmo voraz:
+
+\begin{enumerate}
+    \item Seleccionar un nodo $v$ al azar como punto de partida.
+    \item Sea $S=[v]$ la solución.
+    \item Mientras $S$ no contenga todos los nodos:
+    \begin{enumerate}
+        \item Seleccionar el siguiente nodo $l$.
+        \item Añadir $l$ a $S$.
+    \end{enumerate}
+    \item Devolver $S$.
+\end{enumerate}
+
+\begin{block}{Heurísrica voraz}
+Heurísrica voraz $1-$NN: escogemos el nodo más cercano al nodo actual (el último de $S$) y que no haya sido visitado.
+\end{block} 
+
+\end{frame}
+
+\begin{frame}{El problema del viajante \emoji{airplane}}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+   \begin{center}  \includegraphics[width=1\textwidth]{vorazv2.png}
+     \end{center}
+\end{column}
+\begin{column}{0.5\textwidth} 
+    \begin{itemize}
+        \item $S$ lista de nodos inicializada con un elemento al azar.
+        \item \texttt{generarCandidatos($S$)} devuelve los vecinos del nodo actual.
+        \item \texttt{seleccionar($C$)} devuelve el nodo más cercano.
+        \item \texttt{factible($S$,$x$)} devuelve \texttt{true} si no está visitado (en $S$).
+        \item \texttt{insertar($S,x$)} inserta el elemento al final de $S$.
+        \item \texttt{solución($S$)} devuelve \texttt{true} si están todos los nodos visitados.
+    \end{itemize}
+\end{column}
+\end{columns}
+    
+\end{frame}
+
+
+\subsection{Coloración de grafos \emoji{crayon}}
+\begin{frame}{Coloración de grafos \emoji{crayon}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos un grafo no dirigido $G=(V,E)$.
+    \item \textbf{Objetivo:} Colorear el grafo con el mínimo número de colores manera que nodos adyacentes no tengan el mismo color.
+\end{itemize}
+\end{block}
+\pause
+Este problema es NP-completo, pero podemos da una buena solución con una heurística voraz...
+    
+\end{frame}
+
+\begin{frame}{Coloración de grafos \emoji{crayon}}
+\begin{center}
+    \includegraphics[scale=0.8]{grafo2.png}
+\end{center}
+    
+\end{frame}
+
+\begin{frame}{Coloración de grafos \emoji{crayon}}
+
+Algoritmo voraz:
+
+\begin{enumerate}
+    \item $S = (-1,\dots,-1)$ de dimensión $V$
+    \item Para cada vértice $v$ hacer:
+    \begin{enumerate}
+        \item Sea $l$ el color más pequeño que no esté siendo usado por ninguno de los vecinos de $v$
+        %($l = 1+\max(\text{color de sus vecinos})$).
+        \item $S[v]=l$
+    \end{enumerate}
+    \item Devolver $S$
+\end{enumerate}
+\pause
+Este algoritmo no devuelve la solución óptima...
+    
+\end{frame}
+
+\subsection{Recorrido turístico por Manhattan \emoji{classical-building}}
+
+\begin{frame}{Recorrido turístico por Manhattan \emoji{classical-building}}
+
+\begin{block}{Descripción del problema}
+   \begin{itemize}
+    \item Tenemos un grafo $G=(V,E)$ en forma de \textit{grid}. Cada arista tiene un peso asignado.
+    \item Estamos en una posición inicial $(0,0)$ y queremos llegar a la posición $(n,n)$.
+    \item Solo podemos movernos hacia abajo y hacia la derecha siempre que se pueda.
+    \item \textbf{Objetivo:} Encontrar el camino más largo.
+\end{itemize} 
+\end{block}
+
+\begin{center}
+    \includegraphics[scale=0.3]{grid.png}
+\end{center}
+
+    
+\end{frame}
+
+
+\begin{frame}{Recorrido turístico por Manhattan \emoji{classical-building}}
+
+\begin{block}{Decisión voraz}
+En cada paso nos encontramos en un nodo y tenemos dos opciones. Me voy por la arista de mayor peso.
+\end{block} 
+
+\pause
+
+Este problema es muy interesante porque:
+
+\begin{enumerate}
+    \item No es NP-completo
+    \item El esquema voraz no da la solución óptima
+    \item Se cumplen las propiedades: reducción del problema y subestructura óptima. No se cumple propiedad de la decisión voraz.
+\end{enumerate}
+\pause
+\begin{center}
+    \includegraphics[scale=0.7]{counter.png}
+    
+\end{center}
+
+\end{frame}
+
+\begin{frame}[fragile]{Recorrido turístico por Manhattan \emoji{classical-building}}
+
+\begin{minted}[fontsize=\tiny]{cpp}
+int caminoVorazManhattan(
+    const vector<vector<int>>& right,
+    const vector<vector<int>>& down,
+    int n
+) {
+    int i = 0, j = 0;
+    int total = 0;
+
+    while (i < n || j < n) {
+        if (i == n) {
+            total += right[i][j];
+            j++;
+        }
+        else if (j == n) {
+            total += down[i][j];
+            i++;
+        }
+        else {
+            if (right[i][j] >= down[i][j]) {
+                total += right[i][j];
+                j++;
+            } else {
+                total += down[i][j];
+                i++;
+            }
+        }
+    }
+
+    return total;
+}
+
+\end{minted}
+    
+\end{frame}

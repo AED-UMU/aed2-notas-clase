@@ -1,0 +1,267 @@
+\section{Algoritmos voraces clásicos}
+\subsection{Mochila no 0/1 \emoji{backpack}}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $O=\{1,\dots,n\}$, $n$ objetos con pesos $p_i>0$ beneficios $b_i>0$.
+    \item En la mochila tenemos que meter objetos, con un peso máximo de $M$. Se pueden fraccionar los objetos.
+    \item \textbf{Objetivo:} Llenar la mochila maximizando el beneficio sin superar la capacidad máxima. %Se asume que el problema no es trivial (es decir, $\sum_{i=1}^np_i > M$).
+\end{itemize}
+\end{block}
+\pause
+Por ejemplo: $n=3$, $M=20$ y
+$$p=(18, 15, 10)$$ $$b=(25, 24, 15)$$
+
+\begin{enumerate}
+    \item $S_1=(1, 2/15, 0)$, $\text{beneficio}=28,2$
+    \item $S_2=(0, 2/3, 1)$, $\text{beneficio}=31$
+\end{enumerate}
+
+Las soluciones se representan como una tupla de $n$, $0 \leq x_i \leq 1$. %elementos $0 \leq s_i \leq 1$. En este caso $S_1$ es mejor que $S_2$.
+
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+Mientras no nos queden objetos y tengamos capacidad:
+
+\begin{enumerate}
+    \item Escogemos un objeto para el cual no hemos tomado una decisión y decidimos cuánto meter en la mochila
+    \item En función de lo que se decida meter, modificamos el peso de la mochila
+\end{enumerate}
+
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+Posibles criterios:
+
+\begin{itemize}
+    \item Meter todo lo que se pueda de cada objeto dando prioridad los objetos con más beneficios \pause \emoji{cross-mark} $n=4; M=10$
+    $$p=(10, 3, 3, 4)$$
+    $$b=(10, 9,9,9)$$
+
+    Si ejecutamos el algoritmo con este criterio obtendríamos un beneficio total de 10 pues solo escogeríamos el primer elemento. Esta solución dista de la óptima...
+    \pause
+    \item Meter todo lo que se pueda de cada objeto dando prioridad los objetos con menos peso \pause \emoji{cross-mark}
+    $n=2; M=10$
+    $$p=(10, 9)$$
+    $$b=(10, 1)$$
+    Siguiendo un razonamiento similar, al ejecutar el algoritmo no obtenemos la solución óptima.
+    \item Meter todo lo que se pueda de cada objeto dando prioridad a los objetos con mayor proporción $b_i/p_i$ ... \emoji{check-mark-button}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+    \begin{block}{Teorema del algoritmo voraz aplicado a \emoji{backpack}}
+\begin{itemize}
+    \item Reducción del tamaño del problema: si tomo una decisión $x_i$, el problema se transforma a considerar todos los objetos menos el $i$ y peso máximo $M-x_ip_i$.
+    \item Propiedad de la decisión voraz: existe una solución óptima que contiene al elemento con mejor proporción y en la mayor cantidad posible. 
+
+    \item Subestructura óptima: sea $S=(x_1,\dots,x_n)$ la solución óptima al problema de la mochila con $O=\{1,\dots, n\}$ objetos y capacidad $M$. Entonces, $S'=(x_2,\dots,x_n)$ es la solución óptima del problema de la mochila con $O'=\{2,\dots,n\}$ objetos y capacidad $M-x_1\cdot p_1$.
+    
+    %sea $x_l$ la decisión voraz escogida para $P(M,O)$ y $S'$ la solución óptima de $P(M-x_lp_l,O-\{l\})$, entonces $\{x_l\}\cup S'$ es solución óptima de $P(M,O)$.
+    
+    %sea $S$ una solución óptima de $P(M, O)$, $m\in O$ un objeto cualquiera y $x_m\in S$ su proporción. Entonces $S' = S - \{x_m\}$ es la solución óptima del problema de la mochila $P(M',O')$, $M' = M - x_mp_m$ y $O'=O-\{m\}$. % sea x_i el greedy choice, S' la solución óptima de P(M-x_ip_i, O-i) entonces x_i U S' es sol de P(M,O)
+    % supongamos que no b(W) > xibi + b(S')
+    % a W le quitamos r=xipi b(W) - xibi
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+\begin{block}{Lema}
+    Propiedad de la decisión voraz: existe una solución óptima que contiene al elemento con mejor proporción y en la mayor cantidad posible. 
+\end{block}
+\pause
+\textbf{Demostración.} Sea $S$ la solución óptima de $P$ e $i$ el objeto con mejor proporción. Entonces tenemos dos opciones:
+
+\begin{enumerate}
+    \item $S$ contiene a $i$ y en la mayor cantidad posible. No hay nada que hacer y hemos terminado
+    \item $S$ no contiene a $i$ o lo contiene pero no en la mayor cantidad posible. 
+\end{enumerate}
+
+En este segundo caso, podemos suponer que existe otro objeto en la solución $j$ con $0\neq x_j\in S$\footnote{ya que si no existiera al menos uno significaría que o bien, la mochila está vacía o bien solo está $i$ en la solución pero no en la mayor cantidad posible}. Este objeto cumple que 
+$$\frac{b_i}{p_i}\geq\frac{b_j}{p_j}.$$
+    
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+Dado un $r>0$, construimos un $S'$ quitando un peso $r$ de $j$ y poníendoselo a $i$. Sea $x_j'$ y $x_i'$ las cantidades de cada objeto que se quitan/añaden tales que $p_jx_j'=r$ y $p_ix_i'=r$ (lo que se añade de cada objeto es igual a $r$). Así pues
+\begin{itemize}
+    \item Si $\frac{b_i}{p_i}>\frac{b_j}{p_j}$, entonces
+    $$b(S')=b(S)-b_jx_j' + b_ix_i' = b(S) + r\left(\frac{b_i}{p_i} - \frac{b_j}{p_j}\right) > b(S).$$
+    Esto no puede darse ya que hemos supuesto que $S$ es la solución óptima.
+    
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+\begin{itemize}
+    \item No nos queda más remedio que suponer que $\frac{b_i}{p_i}=\frac{b_j}{p_j}$, entonces
+    $$b(S')=b(S)-b_jx_j' + b_ix_i' = b(S) + r\left(\frac{b_i}{p_i} - \frac{b_j}{p_j}\right) = b(S)$$
+    Esto podría darse y corresponde al caso de que haya objetos que tengan la misma proporción beneficio-peso que $i$. En ese caso, como para cada $r$ siempre podemos pasar ese peso de un objeto $j\neq i$ a $i$ y obtener una solución igual de buena (óptima), pues pasamos peso de todos los objetos distintos a $i$ hasta conseguir la mayor cantidad posible. 
+\end{itemize}
+
+    
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+\begin{block}{Lema}
+    Subestructura óptima: sea $S=(x_1,\dots,x_n)$ la solución óptima al problema de la mochila con $O$ objetos y capacidad $M$. Entonces, $S'=(x_2,\dots,x_n)$ es la solución óptima del problema de la mochila con $O'=\{2,\dots,n\}$ objetos y capacidad $M-x_1\cdot p_1$.
+\end{block}
+\pause
+Supongamos que $S = (x_1, x_2, \dots, x_n)$ es la solución óptima para el problema con $n$ objetos y capacidad $M$. El beneficio de esta solución es:$$V(S) = v_1 x_1 + \sum_{i=2}^{n} v_i x_i$$
+
+Consideremos ahora el subproblema $P'(O', M')$, donde:
+
+\begin{itemize}
+    \item $O' = \{2, \dots, n\}$ (los objetos restantes)
+    \item $M' = M - x_1 p_1$ (la capacidad restante tras decidir sobre el primer objeto)
+\end{itemize}
+
+La solución $S' = (x_2, \dots, x_n)$ es una solución factible para $P'$, ya que por definición de $S$, cumple con la capacidad restante.
+
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}}
+
+Supongamos que $S'$ no es la solución óptima para el subproblema $P'$. Entonces, debe existir otra solución $S'' = (x'_2, \dots, x'_n)$ tal que:$$V(S'')=\sum_{i=2}^{n} v_i x'_i > \sum_{i=2}^{n} v_i x_i = V(S')$$
+
+Si tomamos $S''$ y le añadimos la decisión original $x_1$, obtendríamos una nueva solución global $S_{new} = (x_1, x'_2, \dots, x'_n)$. Calculamos su beneficio:$$V(S_{new}) = v_1 x_1 + \sum_{i=2}^{n} v_i x'_i$$Ya que el sumatorio de $S''$ es mayor que el de $S'$, se cumple que:$$V(S_{new}) > v_1 x_1 + \sum_{i=2}^{n} v_i x_i = V(S)$$
+Esto contradice que $S$ era la solución óptima para el problema original.
+    
+\end{frame}
+
+\begin{frame}{Mochila no 0/1 \emoji{backpack}: algoritmo final}
+
+\begin{itemize}
+    \item Ordenamos los objetos de mayor a menor por $b/p$
+    \item Para cada objeto en ese orden:
+    \begin{itemize}
+        \item metemos todo lo que se pueda de ese objeto
+        \item actualizamos el peso restante
+    \end{itemize}
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Mochila no 0/1 \emoji{backpack}: algoritmo final}
+
+\begin{minted}[fontsize=\tiny]{cpp}
+struct Objeto {
+    double peso;
+    double beneficio;
+    int id; // para identificar el objeto original
+};
+bool comparar(const Objeto& a, const Objeto& b) {
+    return (a.beneficio / a.peso) > (b.beneficio / b.peso);
+}
+pair<double, vector<double>> mochilaFraccionaria(vector<Objeto>& objetos, double capacidad) {
+    int n = objetos.size();
+    vector<double> S(n, 0.0); // solución
+    // ordenamos los objeto b/p
+    sort(objetos.begin(), objetos.end(), comparar);
+
+    double beneficioTotal = 0.0;
+    double pesoRestante = capacidad;
+
+    for (const auto& obj : objetos) {
+        if (pesoRestante == 0) break;
+
+        if (obj.peso <= pesoRestante) {
+            S[obj.id] = 1.0;
+            beneficioTotal += obj.beneficio;
+            pesoRestante -= obj.peso;
+        } else {
+            double fraccion = pesoRestante / obj.peso;
+            S[obj.id] = fraccion;
+            beneficioTotal += obj.beneficio * fraccion;
+            pesoRestante = 0;
+        }
+    }
+    return {beneficioTotal, S};
+}
+\end{minted}
+
+\end{frame}
+
+\begin{frame}[fragile]{Problema de la mochila no 0/1 \emoji{backpack} y esquema}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\begin{algorithm}[H]
+\caption{Algoritmo voraz}
+\begin{algorithmic}[1]
+\State \textbf{Procedimiento} voraz($S$: CjtoSolución)
+\State $S \gets \emptyset$
+\State $C \gets \text{generarCandidatos}(S,\dots)$
+\While{$C \neq \emptyset$ y no $\text{solución}(S)$}
+    \State $x \gets \text{seleccionar}(C)$
+    \State $C \gets C - \{x\}$
+    \If{$\text{factible}(S,x)$}
+        \State $\text{insertar}(S,x)$
+    \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+\end{column}
+\begin{column}{0.5\textwidth} 
+    \begin{itemize}
+        \item $S$ array inicializado de tamaño $n$ inicializado a 0s
+        \item $C$ los candidatos son los objetos restantes. Se inicializa con todos los objetos.
+        \item \texttt{seleccionar($C$)} devuelve el objeto con más $b/p$
+        \item \texttt{factible($S$,$x$)} siempre es cierto.
+        \item \texttt{insertar($S,x$)} calcula la cantidad que se inserta a $S$
+        \item \texttt{solución($S$)} si hemos llenado ya la mochila
+    \end{itemize}
+\end{column}
+\end{columns}
+    
+\end{frame}
+
+\begin{frame}{Problema de la mochila no 0/1 \emoji{backpack} y esquema}
+
+\begin{enumerate}
+    \item $S=[0,\dots,0]$ \rhd {\tiny inicializamos la solución (cantidad de cada objeto)}
+    \item $C=\texttt{generarCandidatos}(S)$ \rhd {\tiny conjunto de todos los objetos}
+    \item mientras $C\neq\emptyset$ y no $\texttt{solución}(S)$ hacer \rhd {\tiny mientras haya objetos y la mochila esté con capacidad}
+    \begin{enumerate}
+        \item $x := \texttt{seleccionar}(C)$ \rhd {\tiny objeto con mayor beneficio/peso}
+        \item $C := C-\{x\}$
+        \item $\texttt{insertar}(S,x)$ \rhd {\tiny añadimos la mayor cantidad posible de $x$ y modificamos peso}
+    
+    \end{enumerate}
+    \item devolver $S$
+\end{enumerate}
+    
+\end{frame}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+El algoritmo voraz no funciona en la Mochila 0/1 donde no podemos fraccionar los objetos...
+\pause
+Supongamos $n=3;M=50$
+
+$$p=(10, 20, 30)$$
+$$b=(60, 100, 120)$$
+$$b/p=(6, 5, 4)$$
+
+$S_\text{voraz}=(1, 1, 0)$, $B(S_\text{voraz}) = 160$
+
+$S=(0, 1, 1)$, $B(S)=220$
+
+\pause
+La Mochila 0/1 es NP-completo... %La única forma (conocida) de encontrar la solución óptima es probar todas las combinaciones y eso tiene un orden exponencial.
+    
+\end{frame}
+
+

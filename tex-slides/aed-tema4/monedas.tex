@@ -1,0 +1,147 @@
+\section{Cambio de monedas \emoji{coin}}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $n$ monedas (identificadas por $O=\{1,\dots,n\}$) con valores $V=\{v_1,\dots,v_n\}$.
+    \item Nos dan una cantidad $C$ que tenemos que devolver usando ese sistema monetario.
+    \item \textbf{Objetivo:} Devolver la cantidad $C$ minimizando el número de monedas.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+Ecuación de recurrencia (dos opciones, o cogemos una moneda de valor $v_j$ o no cogemos ninguna de ese valor): $$P(j,c) = \min\{1 + P(j,c-v_j), P(j-1,c)\}$$
+
+Los casos base son:
+\begin{itemize}
+\item Si tenemos cantidad negativa $c<0$, eso quiere decir que hemos metido una moneda demasiado grande: el número de moneadas es $\infty$ para que en el $\min$ no compute.
+\item Si nos hemos quedado sin monedas $j=0$ y la $c>0$, entonces el número de monedas es $\infty$ (esto ocurre cuando no hay solución).
+\item Si ya hemos devuelto toda la cantidad $c=0$, entonces el beneficio es $0$.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}[fragile]{Cambio de monedas \emoji{coin}}
+PD con memoización:
+\begin{minted}[fontsize=\tiny]{c++}
+int cambio_memo(vector<int>& V, int c, int j, map<pair<int,int>,int>& memo) {
+    if (memo.count({j,c}))
+        return memo[{j,c}];
+    int r;
+    if (c < 0 || j < 0)
+        r = numeric_limits<int>::max();
+    else if (c == 0 && j >= 0)
+        r = 0;
+    else if (c > 0 && j == 0)
+        r = numeric_limits<int>::max();
+    else {
+        int r1 = 1 + cambio_memo(V, c - V[j-1], j, memo);
+        int r2 = cambio_memo(V, c, j-1, memo);
+        r = min(r1, r2);
+    }
+
+    memo[{j,c}] = r;
+    return r;
+}
+
+// Ejemplo
+vector<int> V = {1,4,6};
+int C = 8;
+map<pair<int,int>,int> memo;
+
+cambio_memo(V, C, V.size(), memo);
+// 2
+\end{minted}
+
+\end{frame}
+
+\begin{frame}[fragile]{Cambio de monedas \emoji{coin}}
+PD ascendente:
+\begin{minted}[fontsize=\tiny]{c++}
+pair<vector<vector<int>>, int> cambio_ascendente(vector<int>& V, int C) {
+    int n = V.size();
+    vector<vector<int>> tabla(n+1, vector<int>(C+1, -1));
+
+    for (int j = 0; j <= n; j++) {
+        for (int c = 0; c <= C; c++) {
+            if (c == 0) {
+                tabla[j][c] = 0;
+            }
+            else if (j == 0 && c > 0) {
+                tabla[j][c] = numeric_limits<int>::max();
+            }
+            else {
+                int r1;
+                if (c - V[j-1] >= 0)
+                    r1 = 1 + tabla[j][c - V[j-1]];
+                else
+                    r1 = numeric_limits<int>::max();
+                int r2 = tabla[j-1][c];
+                tabla[j][c] = min(r1, r2);
+            }
+        }
+    }
+
+    return {tabla, tabla[n][C]};
+}
+
+// Ejemplo
+vector<int> V = {1,4,6};
+int C = 8;
+
+auto [tabla, resultado] = cambio_ascendente(V, C);
+// resultado = 2
+\end{minted}
+
+El tiempo de este algoritmo es $O(nC)$ y, al igual que el de la mochila, es pseudo-polinomial.
+
+\end{frame}
+
+\begin{frame}[fragile]{Cambio de monedas \emoji{coin}}
+Reconstrucción a partir de la tabla:
+\begin{minted}[fontsize=\tiny]{c++}
+vector<string> reconstruir(vector<vector<int>>& tabla, vector<int>& V, int C) {
+
+    int n = V.size();
+
+    if (tabla[n][C] == numeric_limits<int>::max()) {
+        return {"No hay solucion"};
+    }
+
+    vector<string> S;
+    int j_actual = n;
+    int c_actual = C;
+
+    while (c_actual != 0) {
+        int r1;
+        if (c_actual - V[j_actual-1] >= 0)
+            r1 = 1 + tabla[j_actual][c_actual - V[j_actual-1]];
+        else
+            r1 = numeric_limits<int>::max();
+
+        int r2 = tabla[j_actual-1][c_actual];
+
+        if (r1 < r2) {
+            S.push_back("Cojo 1 moneda de " + to_string(V[j_actual-1]));
+            c_actual -= V[j_actual-1];
+        }
+        else {
+            j_actual -= 1;
+        }
+    }
+
+    return S;
+}
+
+// Ejemplo
+vector<int> V = {1,4,6};
+int C = 8;
+
+auto sol = reconstruir(tabla, V, C);
+
+// {"Cojo 1 moneda de 4", "Cojo 1 moneda de 4"}
+\end{minted}
+\end{frame}

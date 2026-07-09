@@ -1,0 +1,168 @@
+% COMPILAR CON: XeLaTeX o LuaLaTeX
+\documentclass[aspectratio=169]{beamer}
+
+% -------------------------
+%    ESPAÑOL + UTF8
+% -------------------------
+\usepackage{polyglossia}
+\usepackage{emoji}
+\usepackage{amsmath}
+\usepackage{minted}
+\usepackage{xcolor}
+\setmainlanguage{spanish}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{comment}
+
+\usepackage{etoolbox}
+\usetikzlibrary{arrows.meta, positioning, decorations.pathreplacing}
+
+% -------------------------
+%     FUENTE + EMOJIS
+% -------------------------
+\usepackage{fontspec}
+\setmainfont{Nunito} % o la que prefieras
+\setbeamertemplate{section in toc}[sections numbered]
+% Para emojis (usar una fuente válida del sistema)
+
+
+% -------------------------
+%     COLORES SUAVES
+% -------------------------
+\definecolor{softBg}{HTML}{F6F0F6}
+\definecolor{pastelA}{HTML}{7ABFD3}
+\definecolor{pastelB}{HTML}{E9CFE4}
+\definecolor{softText}{HTML}{2E2E2E}
+
+\setbeamercolor{background canvas}{bg=softBg}
+\setbeamercolor{normal text}{fg=softText}
+
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{footline}{
+  \hfill
+  {\color{softText}\scriptsize \insertframenumber/\inserttotalframenumber}
+  \hspace{0.5cm}
+}
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{section title}\Huge\insertsection}%
+    \vfill
+  \end{frame}
+}
+\AtBeginSubsection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{subsection title}\Large\insertsubsection}
+    \vfill
+  \end{frame}
+}
+
+
+% -------------------------
+%     BLOQUES
+% -------------------------
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamercolor{block title}{fg=white,bg=pastelA}
+\setbeamercolor{block body}{bg=white,fg=softText}
+
+% -------------------------
+%     DOCUMENTO
+% -------------------------
+\title{Tema 2: Divide y Vencerás}
+\subtitle{Algoritmos y Estructuras de Datos II}
+\author{\emoji{teacher} Joaquín Cervera López\\ \emoji{teacher} José Antonio Hernández López}%\thanks{No somos primos}
+
+\date{\today}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+  \thispagestyle{empty}
+\end{frame}
+
+% -------------------------
+
+\begin{frame}{Programa de teoría AED}
+\begin{itemize}
+    \item Parte I: Estructuras de Datos
+    \begin{enumerate}
+        \item Abstracciones y especificaciones
+        \item Conjuntos y diccionarios
+        \item Representación de conjuntos mediante árboles
+        \item Grafos
+    \end{enumerate}
+    \item Parte II: Algoritmos
+    \begin{enumerate}
+        \item Análisis de algoritmos
+        \item \textbf{Divide y vencerás}
+        \item Backtracking
+        
+        \item Programación dinámica
+        \item Algoritmos voraces
+    \end{enumerate}
+\end{itemize}
+\end{frame}
+
+% -------------------------
+
+\begin{frame}{Objetivo del tema \emoji{bullseye}}
+\begin{block}{}
+El \textbf{objetivo de este tema} es aprender a utilizar el esquema algorítmico \\ \textbf{\textit{Divide y Vencerás}}.
+\end{block}
+\end{frame}
+
+% -------------------------
+
+\begin{frame}{Roadmap \emoji{world-map}}
+    \tableofcontents
+\end{frame}
+
+% -------------------------
+
+\input{esquema}
+
+\input{karatsuba}
+
+\input{strassen}
+
+\input{ordenacion}
+
+\input{cadenas}
+
+\section{Conclusión}
+
+\begin{frame}{Conclusión}
+
+\begin{itemize}
+    \item El esquema \textbf{Divide y Vencerás} permite transformar algoritmos cuadráticos o cúbicos en algoritmos más eficientes mediante recurrencias del tipo:
+    \[
+        t(n) = a\,t(n/b) + f(n).
+    \]
+
+    \item El \textbf{Teorema Maestro} es la herramienta fundamental para analizar el orden de estos algoritmos.
+
+    \item Reducir el número de subproblemas (como en \textbf{Karatsuba} o \textbf{Strassen}) puede disminuir el exponente del orden de complejidad.
+
+    \item El \textbf{caso base} no afecta al orden asintótico, pero sí a la constante y al rendimiento práctico.
+
+    \item En ordenación:
+    \begin{itemize}
+        \item \textbf{MergeSort}: $\Theta(n \log n)$ garantizado.
+        \item \textbf{QuickSort}: $\Theta(n \log n)$ esperado, $\Theta(n^2)$ en peor caso.
+    \end{itemize}
+
+    \item DyV no siempre es óptimo: algunos problemas (como subarray máximo) pueden mejorarse posteriormente con \textbf{Programación Dinámica}.
+
+\end{itemize}
+
+\end{frame}
+
+\end{document}
+
+

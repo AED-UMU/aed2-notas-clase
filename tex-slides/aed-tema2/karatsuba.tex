@@ -1,0 +1,379 @@
+\section{Karatsuba y elección del caso base $n_0$}
+
+\begin{frame}{Multiplicación de enteros largos}
+
+\textbf{Representación del número:}
+
+\[
+123 \rightarrow \text{lista}[3,2,1]
+\]
+
+\begin{itemize}
+    \item Cada posición almacena un dígito en base 10.
+    \item El índice 0 contiene las unidades.
+    \item El índice $i$ representa el coeficiente de $10^i$.
+\end{itemize}
+
+\vspace{0.3cm}
+
+\begin{block}{Problema de multiplicación de enteros largos}
+Dados dos listas $A$ y $B$ que representan enteros largos, calcular $C = A \cdot B$.
+\end{block}
+
+\end{frame}
+
+
+\begin{frame}[fragile]{Algoritmo iterativo}
+
+\begin{minted}[fontsize=\small]{c++}
+vector<int> multiplicar(const vector<int>& A, const vector<int>& B) {
+    int n = A.size();
+    int m = B.size();
+    vector<int> C(n + m, 0);
+    for (int i = 0; i < n; i++) {
+        int carry = 0;
+        for (int j = 0; j < m; j++) {
+            int total = C[i + j] + A[i] * B[j] + carry;
+            C[i + j] = total % 10;
+            carry = total / 10;
+        }
+        // añadir el carry restante
+        C[i + m] += carry;
+    }
+    // eliminar ceros sobrantes
+    while (C.size() > 1 && C.back() == 0)
+        C.pop_back();
+    return C;
+}
+\end{minted}
+
+\end{frame}
+
+\begin{frame}{Orden del algoritmo iterativo}
+
+\begin{itemize}
+    \item El trabajo principal viene dado por el bucle doble
+    \item El bucle exterior tiene tamaño $n$ y el bucle interior tiene tamaño $m$
+    \item $t_{it}(n)\in \Theta(nm)$
+    \item Si $n=m$, $t_{it}(n)\in \Theta(n^2)$
+\end{itemize}
+
+\begin{block}{}
+Hay que mejorar $\Theta(n^2)$ con DyV...
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Multiplicación DyV naive (idea)}
+Supongamos que $A$ y $B$ tienen el mismo tamaño (potencia de 2) y sea $m= n/2$. Partimos:
+
+\[
+A = A_0 + 10^m A_1,\qquad B = B_0 + 10^m B_1
+\]
+
+Entonces:
+
+\[
+A\cdot B =
+A_0B_0
++ 10^m(A_0B_1 + A_1B_0)
++ 10^{2m}(A_1B_1)
+\]
+\pause
+\begin{block}{}
+Spoiler: sale mal...
+\end{block}
+\end{frame}
+
+
+\begin{frame}[fragile]{Implementación DyV}
+
+\begin{minted}[linenos,fontsize=\tiny]{c++}
+vector<int> mul_dyv(const vector<int>& A, const vector<int>& B) {
+    int n = A.size();
+    // Caso base
+    if (n == 1) {
+        int prod = A[0] * B[0];
+        return {prod % 10, prod / 10};
+    }
+    int mid = n / 2;
+    
+    vector<int> A0(A.begin(), A.begin() + mid);
+    vector<int> A1(A.begin() + mid, A.end());
+    vector<int> B0(B.begin(), B.begin() + mid);
+    vector<int> B1(B.begin() + mid, B.end());
+
+    // 4 multiplicaciones recursivas
+    auto z0 = mul_dyv(A0, B0);
+    auto z1 = mul_dyv(A0, B1);
+    auto z2 = mul_dyv(A1, B0);
+    auto z3 = mul_dyv(A1, B1);
+
+    // Combinar
+    auto midPart = add(z1, z2);
+
+    auto result = add(z0, shift10(midPart, mid));
+    result = add(result, shift10(z3, 2*mid));
+
+    return result;
+}
+\end{minted}
+
+\end{frame}
+
+
+\begin{frame}{Orden}
+
+\begin{itemize}
+    \item \textbf{Dividir:} crear $A_0,A_1,B_0,B_1$ cuesta $O(n)$ (copias de sub-vectores).
+    \item \textbf{Resolver:} realiza \textbf{4} multiplicaciones recursivas de tamaño $n/2$:
+    \[
+        z_0=A_0B_0,\; z_1=A_0B_1,\; z_2=A_1B_0,\; z_3=A_1B_1
+    \]
+    \item \textbf{Combinar:} 
+    \[
+      A\cdot B = z_0 + 10^{n/2}(z_1+z_2) + 10^{n}z_3
+    \]
+    Las sumas (\texttt{add}) y desplazamientos (\texttt{shift10}) cuestan $O(n)$.
+\end{itemize}
+
+\vspace{0.2cm}
+
+Por tanto, la recurrencia es:
+\[
+t(n)=4t(n/2)+O(n)
+\]
+
+Como $n^{\log_2 4}=n^2$ y $c=1$, por el teorema maestro:
+\[
+t(n)\in \Theta(n^2)
+\]
+
+\textbf{Conclusión:} asintóticamente, tiene el mismo orden que la multiplicación clásica iterativa.
+\end{frame}
+
+\begin{frame}{Karatsuba}
+
+\begin{block}{Idea principal}
+Reducir el número de subproblemas a $3$. De manera que el orden resultante sea inferior a $\Theta(n^2)$.
+\end{block}
+
+Supongamos que $A$ y $B$ tienen el mismo tamaño (potencia de 2) y sea $m= n/2$. Partimos:
+
+\[
+A = A_0 + 10^m A_1,\qquad B = B_0 + 10^m B_1
+\]
+
+entonces
+
+\[
+AB
+= A_1B_1\cdot 10^{2m}
++ (A_1B_0 + A_0B_1)\cdot 10^m
++ A_0B_0
+\]
+
+pero \[
+\begin{aligned}
+A_1B_0 + A_0B_1
+&= A_1B_0 + A_0B_1 
+   + A_1B_1 - A_1B_1 
+   + A_0B_0 - A_0B_0 \\
+&= (A_1B_0 - A_1B_1 - A_0B_0 + A_0B_1)
+   + A_1B_1 + A_0B_0 \\
+&= (A_1 - A_0)(B_0 - B_1)
+   + A_1B_1
+   + A_0B_0
+\end{aligned}
+\]
+
+    
+\end{frame}
+
+\begin{frame}{Karatsuba}
+
+Si tomamos:
+\[
+m_1 = A_1B_1,
+\qquad
+m_2 = (A_1 - A_0)(B_0 - B_1),
+\qquad
+m_3 = A_0B_0.
+\]
+
+entonces:
+
+\[
+A_1B_0 + A_0B_1
+= m_1 + m_2 + m_3
+\]
+
+y
+
+$$AB=m_110^{2m} + (m_1 + m_2 +m_3)10^m + m_3$$
+    
+\end{frame}
+
+
+\begin{frame}[fragile]{Karatsuba}
+
+\begin{minted}[linenos,fontsize=\tiny]{c++}
+vector<int> mul_karatsuba(const vector<int>& A, const vector<int>& B) {
+    int n = A.size();
+
+    // Caso base
+    if (n == 1) {
+        int prod = A[0] * B[0];
+        return {prod % 10, prod / 10};
+    }
+
+    int mid = n / 2;
+
+    // Partición: A = A0 + 10^mid * A1, B = B0 + 10^mid * B1
+    vector<int> A0(A.begin(), A.begin() + mid);
+    vector<int> A1(A.begin() + mid, A.end());
+    vector<int> B0(B.begin(), B.begin() + mid);
+    vector<int> B1(B.begin() + mid, B.end());
+
+    // 3 multiplicaciones recursivas (Karatsuba)
+    auto m1 = mul_karatsuba(A1, B1);                // A1*B1
+    auto m3 = mul_karatsuba(A0, B0);                // A0*B0
+    auto m2 = mul_karatsuba(sub(A1, A0), sub(B0, B1)); // (A1-A0)*(B0-B1)
+
+    // Término central: A1B0 + A0B1 = m1 + m2 + m3
+    auto midPart = add(add(m1, m2), m3);
+
+    // Combinar: AB = m1*10^(2mid) + (m1+m2+m3)*10^mid + m3
+    auto result = add(m3, shift10(midPart, mid));
+    result = add(result, shift10(m1, 2*mid));
+
+    return result;
+}
+\end{minted}
+
+\end{frame}
+
+\begin{frame}{Karatsuba: orden}
+
+El tiempo de Karatsuba es de la forma:
+$$t(n) = 3 t(n/2) + O(n)$$
+ya que
+\begin{itemize}
+    \item Tenemos 3 subproblemas de tamaño $n/2$
+    \item Las operaciones no recursivas son del orden $O(n)$ (copiar y pegar, sumar/restar, multiplicar por $10^x$, etc.)
+\end{itemize}
+
+Por el teorema maestro,
+$$t(n)\in\Theta(n^{\log_23}) \approx\Theta(n^{1,59})$$
+    
+\end{frame}
+
+\begin{frame}{Karatsuba: caso base}
+
+\begin{itemize}
+    \item En la teoría, hemos visto que el caso base no es importante para los órdendes $\Theta,\Omega,O$ ya que es una constante
+    \item Sin embargo, en la práctica, el caso base $n_0$ es importante porque influye en la constante del término de mayor orden
+\end{itemize}
+
+Por ejemplo, supongamos que en Karatsuba tomamos $n_0=1$. Karatsuba  empieza a ganar al iterativo a partir de $n \approx 14221$...
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.45\linewidth]{karatsuba_vs_iterativo_matplotlib.pdf}
+    \caption{Gráfica generada con ChatGPT implementando Karatsuba en Python.}
+\end{figure}
+
+
+    
+\end{frame}
+
+\begin{frame}{Karatsuba: caso base}
+
+Si consideramos que Karatsuba es de la forma:
+\[
+t(n) =
+\begin{cases}
+c_0 & \text{si } n = 1, \\
+3t\!\left(\frac{n}{2}\right) + c\,n & \text{si } n > 1.
+\end{cases}
+\]
+
+entonces:
+$$t(n) = W_{\text{hojas}}(n) + W_{\text{nodos internos}}(n) \approx (2c + c_0)n^{\log_2 3}$$
+
+Pero $2c$ es enorme porque las operaciones intermedias, aunque sean de orden $O(n)$, se hacen muchas (varias sumas, copias, restas, etc.). Así pues, para ser superado por el iterativo $an^2$, se neceista un $n$ grande.
+    
+\end{frame}
+
+\begin{frame}{Karatsuba: caso base}
+\begin{block}{Idea principal}
+Implementar Karatsuba de la siguiente forma:
+\begin{itemize}
+    \item Caso base ($n\leq n_0$): ejecuto el algoritmo iterativo
+    \item Caso recursivo ($n > n_0$): hago la recurrencia de Karatsuba.
+\end{itemize}
+Con este enfoque, estimo de manera empírica $n_0$.
+\end{block}
+
+\[
+t(n)=
+\begin{cases}
+t_{it}(n) = dn^2 & \text{si } n \le n_0, \\[6pt]
+3t\!\left(\dfrac{n}{2}\right) + cn & \text{si } n > n_0.
+\end{cases}
+\]
+entonces $t(n)\approx \alpha n^{\log_23}$
+con
+\[
+\boxed{
+\alpha \;=\;
+d\, n_0^{\,2-\log_2 3}
+\;+\;
+\frac{2c}{\,n_0^{\,\log_2 3-1}}
+\approx
+d\, n_0^{0.415}
+\;+\;
+\frac{2c}{n_0^{0.585}}
+}
+\]
+    
+\end{frame}
+
+\begin{frame}{Karatsuba: caso base}
+
+Si $n_0$ crece:
+\begin{itemize}
+    \item Compensa la constante enorme $2c$
+    \item Aumenta la aportación de $d$
+\end{itemize}
+
+En la práctica, se estima un $n_0$ adecuado de manera empírica fijando un $n$ grande y haciendo un barrido de varios $n_0$:
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{barrido_n0_optimo_karatsuba.pdf}
+    \caption{Gráfica generada con ChatGPT implementando Karatsuba en Python.}
+\end{figure}
+    
+\end{frame}
+
+\begin{frame}{Karatsuba: caso base}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{karatsuba_compare_n0_1_64_iter.pdf}
+    \caption{Gráfica generada con ChatGPT implementando Karatsuba en Python.}
+\end{figure}
+    
+\end{frame}
+
+\begin{frame}{Conclusiones sobre el caso base}
+
+\begin{itemize}
+    \item El caso base no importa en el estudio teórico del orden
+    \item El caso base \textit{suele} tener impacto en la constante de mayor orden
+    \item Un enfoque muy usado es escoger el $n_0$ de manera empírica implementando una \textit{solución directa} iterativa como caso base
+    \item Esta parte del caso base no se va a preguntar en el examen de teoría
+\end{itemize}
+    
+\end{frame}

@@ -1,0 +1,150 @@
+
+\section{Esquema y tiempo}
+
+%========================================
+\begin{frame}{Paradigma Divide y Vencerás}
+
+\begin{block}{Idea Fundamental}
+Divide y Vencerás (DyV) resuelve un problema:
+\begin{enumerate}
+    \item Dividiéndolo en subproblemas más pequeños
+    \item Resolviéndolos recursivamente
+    \item Combinando sus soluciones
+\end{enumerate}
+\end{block}
+
+\pause
+
+\begin{block}{Tres Fases}
+\begin{description}
+    \item[Dividir] Separar un problema de tamaño $n$ en $a$ subproblemas de tamaño $\approx n/b$.
+    \item[Vencer] Resolver cada subproblema recursivamente.
+    \item[Combinar] Unir las soluciones parciales en la solución final.
+\end{description}
+\end{block}
+
+\end{frame}
+%========================================
+
+\begin{frame}[fragile]{Esquema General de Divide y Vencerás}
+
+\begin{block}{Pseudocódigo}
+\begin{minted}[fontsize=\small]{c++}
+Resultado DyV(Problema P) {
+
+    if (caso_base(P))
+        return solucion_directa(P);
+
+    // Dividir
+    Subproblema P1, ..., Pa = dividir(P);
+
+    // Vencer
+    Resultado R1 = DyV(P1);
+    ...
+    Resultado Ra = DyV(Pa);
+
+    // Combinar
+    return combinar(R1, ..., Ra,[P1, ..., Pa]};
+}
+\end{minted}
+\end{block}
+
+\end{frame}
+
+%========================================
+
+%\begin{comment}
+
+%\end{comment}
+
+%========================================
+\begin{frame}{Tiempo}
+
+\begin{block}{Forma General}
+\[
+t(n)=
+\begin{cases}
+\Theta(1), & \text{si } n \le n_0,\\[4pt]
+a\,t\!\left(\dfrac{n}{b}\right) + f(n), & \text{si } n > n_0.
+\end{cases}
+\]
+\end{block}
+
+\begin{itemize}
+    \item $a$ = número de subproblemas
+    \item $b$ = factor de reducción del tamaño
+    \item $f(n)$ = coste de dividir + combinar
+\end{itemize}
+
+\pause 
+
+\begin{alertblock}{Nota importante}
+Como ya vimos en el tema 1, $n/b$ tiene sentido si $n=b^k$. El tiempo real de estos algoritmos sale en función de $\lfloor n/b\rfloor$ o $\lceil n/b\rceil$. No obstante, $t(\lfloor n/b\rfloor) \approx t(\lceil n/b\rceil )\approx t(n/b)$ por el teorema de la $b-$armónica. Así pues, sin pérdidad de generalidad, vamos a ignorar el techo y el suelo y suponer siempre que $n=b^k$.
+\end{alertblock}
+
+\end{frame}
+%========================================
+
+
+%========================================
+\begin{frame}{Ejemplos Clásicos}
+
+\begin{block}{Búsqueda Binaria}
+\[
+t(n) = t(n/2) + \Theta(1)
+\]
+\[
+\Rightarrow \Theta(\log n)
+\]
+\end{block}
+
+\pause
+
+\begin{block}{Merge Sort}
+\[
+t(n) = 2t(n/2) + \Theta(n)
+\]
+\[
+\Rightarrow \Theta(n \log n)
+\]
+\end{block}
+
+\pause
+
+\begin{block}{Strassen}
+\[
+t(n) = 7t(n/2) + \Theta(n^2)
+\]
+\[
+\Rightarrow \Theta(n^{\log_2 7})
+\approx \Theta(n^{2,807})
+\]
+\end{block}
+
+\end{frame}
+%========================================
+
+%========================================
+\begin{frame}{Propiedades de Divide y Vencerás}
+
+\begin{itemize}
+    \item Estructura recursiva
+    \item Subproblemas del mismo tipo que el original
+    \item Generalmente independientes
+    \item Fácilmente paralelizable
+    %\item Frecuentemente produce comportamientos $n \log n$
+\end{itemize}
+
+\begin{block}{¿Cuándo usarlo?}
+\begin{itemize}
+    \item El problema se puede dividir naturalmente
+    \item Los subproblemas mantienen la misma estructura
+    \item DyV es más rentable que el algoritmo trivial
+    \item Quiero paralelizar
+\end{itemize}
+\end{block}
+
+\end{frame}
+%========================================
+
+

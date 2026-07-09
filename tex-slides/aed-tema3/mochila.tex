@@ -1,0 +1,450 @@
+\section{Mochila 0/1 \emoji{backpack}}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $O=\{0,\dots,n-1\}$, $n$ objetos con pesos $p_i>0$ beneficios $b_i>0$.
+    \item En la mochila tenemos que meter objetos, con un peso máximo de $M$. \textbf{No} se pueden fraccionar los objetos. Un objeto o se mete o no se mete.
+    \item \textbf{Objetivo:} Llenar la mochila maximizando el beneficio sin superar la capacidad máxima.
+    \item No existe algoritmo eficiente que lo resuelva.
+\end{itemize}
+\end{block}
+
+Ejemplo: $$O=\{0,1,2\}\,\,P=[5,10,2]\,\, B=[10,5,6]\,\,M= 9$$
+
+\begin{itemize}
+    \item Meto sólo el del medio: solución no válida
+    \item Meto el primero solo: solución válida pero no óptima. Beneficio total $ = 10$
+    \item Meto el primero y el último: solución óptima con Beneficio total $= 16$
+\end{itemize}
+
+\end{frame}
+
+%------------------------------------------------------
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+\textbf{Representación de la solución}
+\pause
+Vamos a representar la solución con $s=(x_0,\dots,x_{n-1})$ tal que $x_i=1$ significa que se coge el objeto $i$ y $x_i=0$ si no se coge. Esto da lugar a un árbol binario.
+
+\textbf{Tipo de problema}
+\pause
+Es un problema de optimización (maximización). Así que escogemos el esquema backtracking de optimización.
+
+\textbf{Implementación de las funciones genéricas}
+\pause
+\begin{itemize}
+    \item $s_0=(-1,\dots,-1)$
+    \item generar(nivel, $s$): genera el siguiente hermano $\sim++s[\text{nivel}]$.
+    \item solución(nivel, $s$): ¿hemos analizado todos los objetos? (es decir, ¿estamos en el último nivel?) y ¿nos hemos pasado $M$?
+    \item criterio(nivel, $s$): ¿nos hemos pasado $M$? ¿quedan objetos por analizar?
+    \item masHermanos(nivel, $s$): ¿hemos analizado ambas posibilidades del objeto?
+    \item retroceder(nivel, $s$): pasamos al objeto anterior.
+\end{itemize}
+    
+\end{frame}
+
+
+%------------------------------------------------------
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+Esquema general  (problema de optimización - maximizar):
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>;
+struct ResultadoBT { double voa; Solucion soa; };
+ResultadoBT backtracking_optimizacion_maximizar() {
+    int nivel = 0;
+    vector<int> s = s_0;
+    double voa = -infinity(); // CAMBIO 1: empezar en -infinito
+    Solucion soa = nullopt;
+    while (nivel != -1) {
+        // 1) genero un hermano
+        generar(nivel, s);
+        // 2) si he encontrado una solución que mejora a voa, la guardo
+        if (solucion(nivel, s)) {
+            double v = valor(s);
+            if (v > voa) {   // CAMBIO 2: ahora buscamos mayor
+                voa = v;
+                soa = s;
+            }
+        }
+        // 3) si podríamos llegar a una solución (mejor), seguimos bajando
+        if (criterio(nivel, s, voa)) {
+            ++nivel;
+        } else {
+            // 4) si no, retrocedo hasta encontrar un nodo con más hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s); // IMPORTANTE: que actualice nivel
+            }
+        }
+    }
+    return {voa, soa};
+}
+\end{minted}
+
+\end{frame}
+
+%------------------------------------------------------
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+\textbf{Inicialización y variables auxiliares}
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> s(B.size(), -1);
+int beneficio_actual = 0;
+int peso_actual = 0;
+\end{minted}
+
+
+\textbf{Generar}
+\begin{minted}[fontsize=\tiny]{c++}
+s[nivel] += 1;
+peso_actual += P[nivel] * s[nivel];
+beneficio_actual += B[nivel] * s[nivel];
+\end{minted}
+
+\textbf{Solución}
+\begin{minted}[fontsize=\tiny]{c++}
+peso_actual <= M && nivel == B.size()-1;
+\end{minted}
+
+\textbf{Criterio}
+\begin{minted}[fontsize=\tiny]{c++}
+peso_actual <= M && nivel < B.size()-1;
+\end{minted}
+
+\textbf{Más hermanos}
+\begin{minted}[fontsize=\tiny]{c++}
+s[nivel] <= 0;
+\end{minted}
+
+\textbf{Retroceder}
+\begin{minted}[fontsize=\tiny]{c++}
+beneficio_actual -= s[nivel] * B[nivel];
+peso_actual -= s[nivel] * P[nivel];
+s[nivel] = -1;
+nivel -= 1;
+\end{minted}
+
+\end{frame}
+
+%------------------------------------------------------
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>; struct ResultadoBT {double voa; Solucion soa;};
+ResultadoBT backtracking_optimizacion_maximizar() {
+    int n = B.size();           int nivel = 0;
+    vector<int> s(n, -1);       int beneficio_actual = 0;   int peso_actual = 0;
+    double voa = -infinity();   Solucion soa = nullopt;
+    while (nivel != -1) {
+        // 1) GENERAR
+        s[nivel] += 1;  
+        beneficio_actual += B[nivel] * s[nivel];    
+        peso_actual += P[nivel] * s[nivel];
+        // 2) ¿ES SOLUCIÓN?
+        if (peso_actual <= M && nivel == n - 1) {
+            if (beneficio_actual > voa) {
+                soa = s;    voa = beneficio_actual;
+            }
+        }
+        // 3) ¿CUMPLE CRITERIO?
+        if (peso_actual <= M && nivel < n - 1) {
+            ++nivel;
+        } else {
+            // 4) RETROCEDER hasta que haya HERMANOS
+            while (nivel >= 0 && s[nivel] >= 1) {
+                beneficio_actual -= s[nivel] * B[nivel];
+                peso_actual -= s[nivel] * P[nivel];
+                s[nivel] = -1;  --nivel;
+            }
+        }
+    }
+    return {voa, soa};
+}
+\end{minted}
+\end{frame}
+
+
+%------------------------------------------------------
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+En muchos casos en los que la función criterio no poda nada y se explora todo el árbol...
+
+$$B=(2,3,4,5), P=(1,2,3,4), M=7$$
+
+\begin{center}
+\includegraphics[scale=0.27]{arbol-mochila.png}
+\end{center}
+
+\end{frame}
+
+%------------------------------------------------------
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+Tenemos que mejorar la función criterio, la idea principal es:
+
+\begin{block}{Cota superior fiable}
+Antes de meternos a explorar una rama, estimar el máximo beneficio que se \textit{podría} llegar a obtener (cota superior fiable del beneficio).
+\end{block}
+%\pause
+
+\begin{center}
+\includegraphics[scale=0.2]{bmax.png}
+\end{center}
+
+Si \texttt{voa} $\geq$ \texttt{bmaxtotal} = \texttt{bact} + \texttt{bmaxresto}, esto implica que no sería inteligente explorar esa rama porque nunca superaríamos a la mejor solución que tenemos hasta ahora.
+
+\end{frame}
+
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+Ejemplo de cota superior fiable trivial:
+
+\begin{block}{}
+Metemos todos los objetos restantes ignorando el límite de capacidad.    
+\end{block}
+
+\begin{itemize}
+    \item Eso es una cota superior fiable rápida
+    \item Pero no es muy ajustada. 
+\end{itemize}
+
+\begin{block}{}
+Una buena cota superior fiable debe ser rápida y ajustada.
+\end{block}
+
+\pause
+\begin{block}{}
+Existe una cota mejor en la mochila 0/1. Ingredientes:
+\begin{itemize}
+    \item Explorar el subárbol es equivalente a resolver el problema de la mochila 0/1 con los objetos $k+1,\dots, n-1$ y $M-\texttt{peso\_actual}$
+    \item Mochila \textbf{no} 0/1
+    \item El beneficio de la solución óptima de la mochila no 0/1 es mayor que el beneficio de la mochila 0/1
+    \item La mochila no 0/1 puede resolverse de manera rápida con un algoritmo voraz (tema 5)
+\end{itemize}
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{1º Ingrediente}
+\begin{center}
+\includegraphics[scale=0.3]{bmax.png}
+\end{center}
+
+\[
+\mathcal{P}(\{k,\dots,n-1\},M, P, B) =\max
+\begin{cases}
+ \left.
+\begin{array}{l}
+\mathcal{P}(\{k+1,\dots,n-1\},M - P[k], P, B) \\
+\mathcal{P}(\{k+1,\dots,n-1\},M, P, B)
+\end{array}
+\right.
+\end{cases}
+\]
+\end{frame}
+
+\begin{frame}{2º Ingrediente: Mochila \textbf{no} 0/1 \emoji{backpack}}
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $O=\{0,\dots,n-1\}$, $n$ objetos con pesos $p_i>0$ beneficios $b_i>0$.
+    \item En la mochila tenemos que meter objetos, con un peso máximo de $M$. \textbf{Se pueden fraccionar los objetos}.
+    \item \textbf{Objetivo:} Llenar la mochila maximizando el beneficio sin superar la capacidad máxima.
+    \item Se puede resolver de manera eficiente con algoritmos voraces.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+
+
+%------------------------------------------------------ 
+\begin{frame}{3º Ingrediente}
+
+\begin{block}{Lema}
+Supongamos los pesos $P$ y los beneficios $B$. Sea $s_1$ la solución óptima al problema de la mochila 0/1 y $s_2$ la solución óptima al problema de la mochila no 0/1, entonces:
+$$b(s_2)\geq b(s_1)$$
+\end{block}
+\noindent\textbf{Demostración.} Como $s_1$ es la solución óptima al problema de la mochila 0/1, es una solución válida al problema de la mochila no 0/1. Por tanto:
+$$b(s_2)\geq b(s_1).$$
+
+\begin{block}{$B$ enteros}
+Si los beneficios son enteros entonces:
+$$\floor*{b(s_2)} \geq b(s_1)$$
+    
+\end{block}
+
+\end{frame}
+
+\begin{frame}{4º Ingrediente}
+
+Lo veremos el el tema 5. El algoritmo voraz que lo resuelve hace lo siguiente:
+\begin{enumerate}
+    \item Ordena los objetos usando el cociente beneficio / peso
+    \item Para cada objeto
+    \begin{itemize}
+        \item Si puedo meterlo entero lo meto
+        \item En caso contrario meto la fracción más grande hasta llenar la mochila
+        \item Si la mochila está llena para
+    \end{itemize}
+\end{enumerate}
+    
+\end{frame}
+
+%------------------------------------------------------ 
+
+\begin{comment}
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+\begin{block}{Buena cota superior fiable}
+Una buena cota superior fiable es aquella cota superior fiable que es ajustada y se puede calcular de manera rápida.
+\end{block}
+
+Ideas para \texttt{bmaxresto(k,B,P)}:
+\begin{itemize}
+    \item Metemos todos los objeto restantes $k+1,\dots,n-1$ que quedan ignorando el límite de capacidad.
+    \item Usamos el \textbf{algoritmo voraz de la mochila no 0/1} considerando $k+1,\dots,n-1$ objetos, con peso máximo \texttt{M-peso\_actual}. Se verá en detalle en el tema 5, consiste en meter primero el objeto con mejor ratio beneficio/peso, y es óptimo.
+\end{itemize}
+    
+\end{frame}
+\end{comment}
+
+%------------------------------------------------------ 
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+Esto quiere decir que \texttt{bmaxresto(k,B,P)=int(voraz(nivel + 1,B,P, M - peso\_actual))}\footnote{\texttt{int($\cdot$)} devuelve el entero por debajo de $\cdot$} es una cota superior de la mochila 0/1 (con beneficios enteros) de los objetos y peso restantes. Así pues \texttt{bact} + \texttt{bmaxresto} es una cota superior fiable del problema global.
+\vspace{0.5cm}
+
+
+\textbf{Criterio:}
+\begin{minted}[fontsize=\tiny]{c++}
+beneficio_estimado = int(voraz(nivel + 1,B,P, M - peso_actual))
+
+return (peso_actual <= M) && (nivel < B.size() - 1) && (beneficio_estimado + beneficio_actual > voa)
+\end{minted}
+
+\end{frame}
+
+%------------------------------------------------------ 
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+$$B=(2,3,4,5), P=(1,2,3,4), M=7$$
+
+\begin{center}
+    \includegraphics[scale=0.4]{arbol1.pdf}
+\end{center}
+    
+\end{frame}
+
+%------------------------------------------------------ 
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+Otra optimización más fina es ordenar y explorar el árbol de manera que \texttt{voa} se encuentre en las primeras hojas y que el criterio voraz pode más. Esto se puede conseguir haciendo lo siguiente:
+\begin{enumerate}
+    \item Explorando primero la opción de meter un objeto. Es decir, primero explorando el hijo 1 y luego el 0.
+    \item Observando que la solución de la mochila 0/1 se suele \textit{parecer} al de la mochila no 0/1 $\Rightarrow$ ordenando los objetos usando $b_i/p_i$ y empezando a explorar el primer objeto según ese criterio. Además, si ordenamos de esta manera el algoritmo voraz es $O(n)$.
+\end{enumerate}
+    
+\end{frame}
+
+%------------------------------------------------------ 
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+\begin{center}
+    \includegraphics[scale=0.5]{arbol2.pdf}
+\end{center}
+    
+    
+\end{frame}
+
+%------------------------------------------------------ 
+\begin{frame}{Mochila 0/1 \emoji{backpack}}
+
+Como ahora la función criterio utiliza la mochila voraz, el orden del algoritmo es, en el peor de los casos, $\Theta(n2^n)$ que, a priori, es peor que el algoritmo sin optimizar $\Theta(2^n)$. Sin embargo, en la práctica, como mochila voraz suele podar muy bien $t(n)\sim na^n$ con $a<2$.
+    
+\end{frame}
+
+
+%------------------------------------------------------ 
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+
+Ahora vamos a usar un árbol combinatorio. Hay que modificar generar, solución, criterio, más hermanos y retroceder.
+
+\pause 
+
+\textbf{Inicialización y variables auxiliares}
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> s(B.size(), -1);
+int beneficio_actual = 0;
+int peso_actual = 0;
+Solucion soa = s; // el conjunto vacío es una solución
+double voa = 0; // el conjunto vacío es una solución
+\end{minted}
+
+\textbf{Generar}
+\begin{minted}[fontsize=\tiny]{c++}
+if (s[nivel] == -1) { // ¿primer hermano?
+    if (nivel == 0) {    // ¿primer nivel?
+        s[nivel] = 0;    // numeramos de 0 a n-1
+        peso_actual += P[0];
+        beneficio_actual += B[0];
+    } else {
+        // se genera el siguiente al padre
+        s[nivel] = s[nivel - 1] + 1;
+        peso_actual += P[s[nivel]];
+        beneficio_actual += B[s[nivel]];
+    }
+} else {
+    // generar el siguiente hermano
+    peso_actual -= P[s[nivel]];
+    beneficio_actual -= B[s[nivel]];
+    s[nivel] += 1;
+    peso_actual += P[s[nivel]];
+    beneficio_actual += B[s[nivel]];
+}
+\end{minted}
+
+
+\end{frame}
+
+%------------------------------------------------------ 
+\begin{frame}[fragile]{Mochila 0/1 \emoji{backpack}}
+\textbf{Solución}
+\begin{minted}[fontsize=\tiny]{c++}
+peso_actual <= M;  // todos los nodos son solución
+\end{minted}
+
+\textbf{Criterio}
+\begin{minted}[fontsize=\tiny]{c++}
+set<int> restantes;
+for (int i = s[nivel] + 1; i < B.size(); ++i) {
+    restantes.insert(i);
+}
+
+int beneficio_estimado =
+    static_cast<int>(mochila_voraz(restantes, B, P, M - peso_actual));
+
+return peso_actual <= M &&
+    s[nivel] < B.size()-1 && 
+    (beneficio_estimado + beneficio_actual > voa);
+\end{minted}
+
+
+\textbf{Más hermanos}
+\begin{minted}[fontsize=\tiny]{c++}
+s[nivel] < B.size()-1;
+\end{minted}
+
+\textbf{Retroceder}
+\begin{minted}[fontsize=\tiny]{c++}
+beneficio_actual -= B[s[nivel]];
+peso_actual -= P[s[nivel]];
+s[nivel] = -1;
+nivel -= 1;
+\end{minted}
+
+
+\end{frame}

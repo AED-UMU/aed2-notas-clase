@@ -1,0 +1,191 @@
+\section{Introducción a backtracking}
+
+\begin{frame}
+\frametitle{Backtracking}
+\begin{block}{Definición}
+Backtracking es un método que realiza una búsqueda exhaustiva y sistemática del espacio de soluciones del problema.
+
+\begin{itemize}
+    \item Problemas de decisión (encontrar una solución)
+    \item Problemas de enumeración (encontrar todas las soluciones)
+    \item Problemas de optimización (encontrar la mejor solución)
+\end{itemize}
+Son muy ineficientes, con órdenes típicamente exponenciales o factoriales.
+\end{block}
+\pause
+\begin{itemize}
+    \item \textit{Se usa Backtracking cuando no hay otra opción}
+    \item Es habitual en problemas NP donde no se conoce algoritmo polinómico
+\end{itemize}
+
+
+\end{frame}
+
+%\begin{center}
+%    \includegraphics[scale=0.13]{archer.jpg}
+%\end{center}
+%\end{frame}
+
+
+
+\begin{frame}{Backtracking}
+
+\begin{itemize}
+    \item El algoritmo de backtracking va a buscar un solución $s=(x_0,\dots,x_{n-1})$ que tiene que satisfacer unas \textbf{restricciones} y, quizá, optimizar una \textbf{función objetivo}.
+    %\pause
+    \item Cada valor $x_i$ representa una decisión tomada.
+    %\pause
+    \item En cada paso, el algoritmo se encuentra en un cierto nivel $k$ con una solución parcial $(x_0,\dots,x_k)$.
+    %\pause
+    \begin{enumerate}
+        \item Si la solución parcial es solución final, terminamos.
+        \item Si se puede añadir un elemento a la solución $x_{k+1}$ se añade y se pasa al nivel $k+1$.
+        \item si no, se prueban otros valores para $x_k$.
+        \item si no queda ningún valor más, se retrocede a $k-1$.
+    \end{enumerate}
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Backtracking}
+
+El primer paso para aplicar backtracking a un problema es seleccionar la forma de la tupla solución  $(x_0,\dots,x_{n-1})$ y la forma del árbol:
+\begin{itemize}
+    \item Árboles binarios.  $(x_0,\dots,x_{n-1})$ con $x_i=0,1$.
+    \item Árboles $k-$arios.  $(x_0,\dots,x_{n-1})$ con $x_i=0,\dots,k-1$.
+    \item Árboles permutacionales.  $(x_0,\dots,x_{n-1})$ con $x_i=0,\dots,n-1$ y $x_i\neq x_j$ para todo $i\neq j$.
+    \item Árboles combinatorios.  $(x_0,\dots,x_{m-1})$ con $m\leq n$, $x_i\in\{0,\dots,n-1\}$ y $x_i < x_{i+1}$.
+\end{itemize}
+
+\begin{block}{Nota importante}
+El árbol es implícito. Backtracking no mantiene un árbol en memoria. Conceptualmente, el conjunto de todas las soluciones se puede ver como un árbol. El algoritmo de backtracking recorre ese árbol primero en profundidad.
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Backtracking}
+
+Árboles binarios. $(x_0,\dots,x_{n-1})$ con $x_i=0,1$.
+
+\begin{center}
+\includegraphics[scale=0.5]{BINARIO.png}
+\end{center}
+
+\textbf{Ejemplos de problemas.} Cuando hay que escoger elementos: mochila 0/1, suma del subconjunto, etc.
+
+\vspace{5pt}
+\textbf{Las soluciones están en las hojas}
+    
+\end{frame}
+
+\begin{frame}{Backtracking}
+Árboles $k-$arios. $(x_0,\dots,x_{n-1})$ con $x_i\in\{0,\dots,k-1$\}.
+
+\begin{center}
+\includegraphics[scale=0.5]{kario.png}
+\end{center}
+
+\textbf{Ejemplos de problemas.} Tenemos como máximo $k$ opciones para cada $x_i$: cambio de monedas.
+
+\vspace{5pt}
+\textbf{Las soluciones están en las hojas}
+    
+    
+\end{frame}
+
+\begin{frame}{Backtracking}
+
+Árboles permutacionales. $(x_0,\dots,x_{n-1})$ con $x_i=0,\dots,n-1$ y $x_i\neq x_j$ para todo $i\neq j$.
+
+\begin{center}
+\includegraphics[scale=0.5]{permu.png}
+\end{center}
+
+\textbf{Ejemplos de problemas.} Los $x_i$ no se pueden repetir. Asignar $n$ trabajos a $n$ personas.
+
+\vspace{5pt}
+\textbf{Las soluciones están en las hojas}
+    
+
+\end{frame}
+
+
+\begin{frame}{Backtracking}
+
+Árboles combinatorios.  $(x_0,\dots,x_{m-1})$ con $m\leq n$, $x_i\in\{0,\dots,n-1\}$ y $x_i < x_{i+1}$.
+
+\begin{center}
+\includegraphics[scale=0.4]{comb.png}
+\end{center}
+
+\textbf{Ejemplos de problemas.} Los mismos que con árboles binarios. Ya que toda solución binaria se puede expresar como una solución combinatoria (y viceversa). Cada nodo puede ser una solución.
+
+$$(0,1,0,1,0,0,1) \rightleftharpoons (1,3,6)$$
+
+\vspace{5pt}
+\textbf{Las soluciones están en cualquier nodo}
+    
+
+ %El árbol de la rana \emoji{frog} pertenece a este grupo.
+\end{frame}
+
+\begin{frame}[fragile]{Backtracking}
+
+Esquema general iterativo (problema de optimización):
+
+\begin{minted}[fontsize=\tiny]{c++}
+using Solucion = optional<vector<int>>;
+struct ResultadoBT { double voa; Solucion soa; };
+
+ResultadoBT backtracking_optimizacion_minimizar() {
+    int nivel = 0;
+    vector<int> s = s_0;
+    double voa = infinity();
+    Solucion soa = nullopt;
+
+    while (nivel != -1) {
+        // 1) genero un hermano
+        generar(nivel, s);
+        // 2) si he encontrado una solución que mejora a voa, la guardo
+        if (solucion(nivel, s)) {
+            double v = valor(s);
+            if (v < voa) {
+                voa = v;
+                soa = s;
+            }
+        }
+        // 3) si podríamos llegar a una solución mejor, seguimos bajando
+        if (criterio(nivel, s, voa)) {
+            ++nivel;
+        } else {
+            // 4) si no, retrocedo hasta encontrar un nodo con más hermanos
+            while (nivel >= 0 && !masHermanos(nivel, s)) {
+                retroceder(nivel, s); // IMPORTANTE: que actualice nivel
+            }
+        }
+    }
+    return {voa, soa};
+}
+\end{minted}
+\end{frame}
+
+\begin{frame}{Backtracking}
+
+\begin{itemize}
+    \item $s$ almacena la solución parcial.
+    \item $s_0$ almacena el valor de iniciación.
+    \item nivel: indica el nivel en el que está el algoritmo.
+    \item generar(nivel, $s$): genera el siguiente hermano para el nivel actual.
+    \item solucion(nivel, $s$): comprueba si la tupla actual es solución.
+    \item criterio(nivel, $s$): comprueba si a partir de la solución actual es posible llegar a la solución final.
+    \item masHermanos(nivel, $s$): devuelve \texttt{True} si hay más hermanos del nodo actual.
+    \item retroceder(nivel,$s$): retrocede un nivel del árbol actualizando $s$ si fuese necesario.
+\end{itemize}
+
+\end{frame}
+
+
+
+
+%\section{Metodología, tiempos y comparación con PD}
+

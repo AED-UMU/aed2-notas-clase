@@ -1,0 +1,14 @@
+\begin{block}{Implementación voraz}
+\begin{enumerate}
+    \item Sea $S$ un array de ceros de tamaño $n$
+    \item Sea $m$ nuestro peso actual, inicializado a cero
+    \item Mientras $m<M$
+    \begin{enumerate}
+        \item Seleccionar el \textbf{mejor objeto} $l$ restante
+        \item si cabe entero, lo añadimos. En caso contrario, solo añadimos una parte hasta completar el peso ($\frac{M-m}{p_l}$).
+        \item Actualizamos el peso $m$ con lo añadido
+    \end{enumerate}
+    \item Devolver $S$
+    
+\end{enumerate}
+\end{block}

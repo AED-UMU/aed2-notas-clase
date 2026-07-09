@@ -1,0 +1,51 @@
+\section{Metodología, tiempos}
+
+\begin{frame}{Pasos para aplicar backtracking}
+
+Aplicar backtracking es bastante sistemático:
+\begin{enumerate}
+    \item Representación de la tupla $s=(x_0,\dots,x_{n-1})$ y forma del árbol.
+    \item En función del tipo de problema (decisión, optimización o enumeración), escoger el esquema adecuado.
+    \item Implementar funciones genéricas del esquema.
+    \item Optimizar el algoritmo (buena función criterio - podar y agilizar trabajo por nodo).
+\end{enumerate}
+\end{frame}
+
+\begin{frame}{Tiempos de ejecución}
+
+El tiempo suele calcularse como
+
+$$\text{\# número de nodos}\times \text{tiempo/nodo}$$
+%\pause
+Dada una entrada $(x_0,\dots,x_{n-1})$ de $n$ niveles, los árboles completos tienen el siguiente número de nodos:
+\begin{itemize}
+    \item En árboles binarios, $\text{\# número de nodos} = \Theta(2^n)$.
+    \item En árboles $k-$arios, $\text{\# número de nodos} = \Theta(k^n)$.
+    \item En árboles permutacionales, $\text{\# número de nodos} = \Theta(n!)$
+    \item En árboles combinatorios, $\text{\# número de nodos} = \Theta(2^n)$
+\end{itemize}
+%\pause
+Hay dos formas de optimizar estos algoritmos:
+\begin{itemize}
+    \item Que el tiempo por nodo sea lo mínimo posible (\texttt{generar}, \texttt{solucion}, etc.).
+    \item Que no se recorra todo el árbol (podar). No mejora el peor caso pero, en promedio, se recorren menos nodos.
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Tiempos de ejecución}
+
+$$\text{\# número de nodos}\times \text{tiempo/nodo}$$
+
+Por ejemplo, en el problema del subconjunto, hemos hecho dos optimizaciones:
+\begin{itemize}
+    \item Llevar una variable auxiliar con la suma actual para evitar recorrer, en cada nodo, dos arrays de tamaño su nivel. Esto hace que el algoritmo baje de $\Theta(n2^n)$ a $\Theta(2^n)$.
+    \item Podar cuando la suma de la variable auxiliar es mayor que $M$. Así, en promedio, recorremos menos de $\Theta(2^n)$.
+\end{itemize}
+\end{frame}
+
+
+
+
+
+

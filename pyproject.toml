@@ -1,0 +1,12 @@
+[project]
+name = "aed2-notas-clase"
+version = "0.1.0"
+description = "Apuntes de clase (Jupyter Book) de Algoritmos y Estructuras de Datos II"
+requires-python = ">=3.11"
+dependencies = [
+    "jupyter-book>=1.0.3,<2",
+    "jupytext>=1.16",
+    "ipykernel>=6.29",
+    "matplotlib>=3.9",
+    "numpy>=2.0",
+]

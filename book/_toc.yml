@@ -1,0 +1,36 @@
+format: jb-book
+root: intro
+chapters:
+  - file: tema1-analisis-algoritmos/index
+    sections:
+      - file: tema1-analisis-algoritmos/01-tiempo-ejecucion
+      - file: tema1-analisis-algoritmos/01-tiempo-ejecucion-grafica
+      - file: tema1-analisis-algoritmos/02-notaciones-asintoticas
+      - file: tema1-analisis-algoritmos/02-notaciones-asintoticas-grafica
+      - file: tema1-analisis-algoritmos/03-ecuaciones-recurrencia
+      - file: tema1-analisis-algoritmos/04-analisis-experimental
+  - file: tema2-divide-venceras/index
+    sections:
+      - file: tema2-divide-venceras/01-karatsuba
+      - file: tema2-divide-venceras/01-karatsuba-benchmarks
+      - file: tema2-divide-venceras/02-strassen
+      - file: tema2-divide-venceras/03-ordenacion
+      - file: tema2-divide-venceras/04-subarray-maximo
+  - file: tema3-backtracking/index
+    sections:
+      - file: tema3-backtracking/01-suma-subconjunto
+      - file: tema3-backtracking/02-metodologia-tiempos
+      - file: tema3-backtracking/03-mochila01
+      - file: tema3-backtracking/04-asignacion-trabajos
+  - file: tema4-programacion-dinamica/index
+    sections:
+      - file: tema4-programacion-dinamica/01-mochila01
+      - file: tema4-programacion-dinamica/02-manhattan
+      - file: tema4-programacion-dinamica/03-bellman-ford-dag
+      - file: tema4-programacion-dinamica/04-cambio-monedas
+  - file: tema5-voraces/index
+    sections:
+      - file: tema5-voraces/01-mochila-fraccionaria
+      - file: tema5-voraces/02-cambio-monedas
+      - file: tema5-voraces/03-planificacion-tareas
+      - file: tema5-voraces/04-aproximaciones-voraces

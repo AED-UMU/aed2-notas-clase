@@ -1,0 +1,402 @@
+
+% ---------------------------------------------------------------------------
+\section{Tiempo de ejecución}
+% ---------------------------------------------------------------------------
+
+% -------------------------
+\subsection{Concepto de eficiencia}
+% -------------------------
+
+\begin{frame}{Concepto de eficiencia}
+
+\begin{itemize}
+    \item Algoritmo: conjunto de operaciones para resolver un problema
+    \item Su ejecución requiere recursos: tiempo de CPU, memoria...
+    \item \textbf{EFICIENCIA} de un algoritmo =  cuántos \textbf{recursos} consume para resolver un problema en función del \textbf{tamaño de la entrada}
+    \begin{itemize}
+        \item Recursos consumidos:
+        \begin{itemize}
+            \item Tiempo de ejecución ($t$)
+            \item Memoria principal ($m$)
+            \item Entradas/salidas a disco
+            \item Comunicaciones, procesadores,...
+        \end{itemize}
+    \end{itemize}
+
+\item Nos centraremos en el tiempo de ejecución ($t$).
+\end{itemize}
+\end{frame}
+
+% -------------------------
+\subsection{Modelo RAM}
+% -------------------------
+
+\begin{frame}{Modelo RAM}
+
+\begin{itemize}
+    \item Los ordenadores reales son complejos: cachés, pipelines, múltiples núcleos, jerarquías de memoria, $\dots$
+    \item Para analizar el \textbf{tiempo} computacional $t$ que requiere un algoritmo, necesitamos un modelo que nos abstraiga de todos esos detalles
+    \item En esta asignatura usaremos el modelo RAM con un único procesador
+\end{itemize}
+
+\begin{block}{Modelo RAM con un único procesador}
+En este modelo:
+\begin{enumerate}
+    \item Las instrucciones se ejecutan una detrás de otra (sin concurrencia)
+    \item Cada instrucción simple tiene un coste constante
+    \item En un array, el acceso aletorio es considerado una instrucción simple y tarda un tiempo constante
+\end{enumerate}
+\end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Modelo RAM ejemplo}
+Multiplicación de dos matrices cuadradas de tamaño $n \times n$ en C++:
+\begin{minted}[linenos,fontsize=\scriptsize]{C++}
+    for (int i = 0; i < n; ++i) {
+        for (int k = 0; k < n; ++k) {
+            for (int j = 0; j < n; ++j) {
+                C[i][j] += A[i][k] * B[k][j];
+            }
+        }
+    }
+\end{minted}
+\pause
+Tiempo de ejecución de cada instrucción:
+\begin{enumerate}
+    \item Coste $c_1$, número de veces: $n$
+    \item Coste $c_2$, número de veces: $n^2$
+    \item Coste $c_3$, número de veces: $n^3$
+    \item Coste $c_4$, número de veces: $n^3$
+\end{enumerate}
+\pause
+En total, $$t=c_1 n + c_2 n^2 + (c_3+c_4) n^3$$ \\ %=an +bn^2+cn^3
+Si seguimos el código, podemos escribir, alternativamente: $$t=n ( c_1 + n (c_2 + n (c_3+c_4)))$$.
+\end{frame}
+
+\begin{frame}{Modelo RAM ejemplo (2)}
+
+\begin{itemize}
+    \item En este modelo vemos como el tiempo depende del \textbf{tamaño de entrada}, $t(n)$.
+    \item El tamaño de entrada depende del problema que está siendo estudiado.
+    \item En el ejemplo anterior, el tamaño de entrada es $n$, el lado de las matrices.
+    \item En el problema de ordenar un array de enteros, el tamaño de entrada es el número de elementos del array.
+    \item De AED1, en los algoritmos con árboles, el número de elementos del árbol $n$
+    \item De AED1, en los algoritmos con grafos, el número de nodos $|V|$ o el número de aristas $|E|$
+    \item etc.
+    \item El uso de las constantes $c_i$ nos abstrae del impacto que tienen en el consumo de recursos  los \textbf{factores externos} al algoritmo (velocidad del ordenador, lenguaje utilizado...)
+\end{itemize}
+
+    
+\end{frame}
+
+% -------------------------
+\subsection{Casos mejor, peor y promedio}
+% -------------------------
+
+\begin{frame}[fragile]{Mejor caso y peor caso}
+¿Qué recursos de tiempo consume algoritmo \textit{BC}? (búsqueda con centinela)
+\begin{minted}[linenos,fontsize=\small]{C++}
+    int i = 0;
+    A[n] = x;      // colocar el centinela
+    while (A[i] != x) 
+        i = i + 1;
+\end{minted}
+\pause
+La respuesta es DEPENDE, de:
+\begin{itemize}
+    \item Del \textbf{tamaño de entrada} ($n$), como en el producto de matrices
+    \item De los \textbf{datos de entrada}: lo que haya en $A$ y el valor de $x$
+    \item Para cada $n$, \textbf{el tiempo está entre} dos extremos, dados por los datos de entrada que necesitan menos tiempo (\textbf{caso mejor}) y más tiempo (\textbf{caso peor})
+\end{itemize}
+\pause
+Esto da lugar a definir estas funciones de $n$:
+\begin{itemize}
+    \item $t_m(n)$: tiempo en el mejor caso, tiempo requerido por el mejor caso.
+    \item $t_M(n)$: tiempo en el peor caso, tiempo requerido por el peor caso.    
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Mejor caso y peor caso (2)}
+El tiempo que tarda el algoritmo \textit{BC} se moverá entre estos extremos:
+\begin{itemize}
+    \item $t_m(n)$, caso mejor, cuando $x$ está en el índice 0 de $A$:
+    \pause
+    \begin{enumerate}
+        \item Coste $c_1$, número de veces: $1$
+        \item Coste $c_2$, número de veces: $1$
+        \item Coste $c_3$, número de veces: $1$
+        \item Coste $c_4$, número de veces: $0$
+    \end{enumerate}
+    En total, $t_m(n)=c_1 + c_2 + c_3 = a$ segundos. \\
+    
+    \item $t_M(n)$, caso peor, cuando $x$ no está en $A$: 
+    \pause
+    \begin{enumerate}
+        \item Coste $c_1$, número de veces: $1$
+        \item Coste $c_2$, número de veces: $1$
+        \item Coste $c_3$, número de veces: $n+1$
+        \item Coste $c_4$, número de veces: $n$
+    \end{enumerate}
+    En total, $t_M(n)=c_1 + c_2 + c_3 (n+1) + c_4 n = a + b n$ segundos. 
+\end{itemize}
+
+\begin{block}{Motivo de suspenso directo}
+\textbf{OJO: no confundir concepto de mejor caso con $n$ pequeño}
+\end{block}
+
+\end{frame}
+
+\begin{frame}[fragile]{Mejor caso y peor caso (3)}
+
+Búsqueda con centinela:
+\begin{itemize}
+    \item Mejor caso $\textcolor{cyan!70!blue}{t_m(n)=a}$
+    \item Peor caso  $\textcolor{orange!90!black}{t_M(n)=a+bn}$
+\end{itemize}
+
+\centering
+\begin{tikzpicture}[x=1.6cm,y=1.2cm,>=Latex]
+
+% --- Parámetros (solo para dibujar; no es "álgebra real") ---
+\def\a{0.8}  % altura de a
+\def\b{0.6}  % incremento b
+
+% --- Ejes ---
+\draw[->,thick] (0,0) -- (5.2,0) node[below right] {\Large $n$};
+\draw[->,thick] (0,0) -- (0,3.8);
+
+% --- Marcas/etiquetas del eje y: a, a+b, a+2b, a+3b ---
+\foreach \k in {0,1,2,3}{
+  \pgfmathsetmacro{\yy}{\a + \k*\b}
+  \draw[densely dashed,gray] (0,\yy) -- (4.6,\yy);
+}
+\node[left] at (0,\a) {$a$};
+\node[left] at (0,\a+\b) {$a+b$};
+\node[left] at (0,\a+2*\b) {$a+2b$};
+\node[left] at (0,\a+3*\b) {$a+3b$};
+
+% --- Guías verticales (n=1..4) ---
+\foreach \x in {1,2,3,4}{
+  \draw[densely dashed,black] (\x,0) -- (\x,3.5);
+  \node[below] at (\x,0) {\small \x};
+}
+\node[below] at (0,0) {\small 0};
+
+% --- Mejor caso: y=a (línea azul discontinua) ---
+\draw[very thick,cyan!70!blue,densely dashed] (0,\a) -- (4.6,\a);
+
+% --- Puntos azules sobre y=a (n=0..4) ---
+\foreach \x in {0,1,2,3,4}{
+  \fill[cyan!70!blue] (\x,\a) circle (2.2pt);
+}
+
+% --- Peor caso: y=a + b n (línea naranja discontinua) ---
+\draw[very thick,orange!90!black,densely dashed] (0,\a) -- (4,\a+4*\b);
+
+% --- Puntos rojos sobre la recta (n=1..4) ---
+\foreach \x in {1,2,3,4}{
+  \pgfmathsetmacro{\yy}{\a + \x*\b}
+  \fill[red] (\x,\yy) circle (2.6pt);
+}
+
+
+
+\end{tikzpicture}
+
+\end{frame}
+
+\begin{frame}{Caso promedio}
+\begin{block}{Tiempo promedio}
+$t_p(n)$ = tiempo esperado asumiendo que los datos de entrada siguen una cierta distribución de probabilidad.
+
+Formalmente,
+
+\[
+t_p(n)=\mathbb{E}_{I\sim D_n}[t(I)]= \sum_{I \in \mathcal{I}_n} t(I)\,P_{D_n}(I),
+\]
+donde $D_n$ es una distribución de probabilidad sobre el conjunto $\mathcal{I}_n$ de todas las entradas de tamaño $n$. Normalmente se asume que todas las entradas de tamaño $n$ son equiprobables.
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{Caso promedio}
+
+\begin{block}{IMPORTANTE}
+    No confundir con media entre $t_m(n)$ y $t_M(n)$.
+\end{block}
+
+Siempre se cumple $t_m(n) \leq t_p(n) \leq t_M(n)$:
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{images/promedio.png}
+    %\caption{Relación entre $t_m(n)$, $t_p(n)$ y $t_M(n)$.}
+    %\label{fig:placeholder}
+\end{figure}
+    
+\end{frame}
+
+\begin{frame}{Caso promedio}
+
+Vamos a asumir que tenemos $n$ elementos distintos $a_0,\dots,a_{n-1}$ que se reparten en el array de manera que cada permutación es equiprobable. Por otro lado, tenemos un elemento $x$ a buscar que está en el array con una probabilidad $p$.
+
+\begin{itemize}
+    \item Si $x$ está en el array, ¿cuánto es el tiempo esperado?
+    \pause
+
+    Para responder a esto vamos a calcular cuál sería la posición esperada.
+    \pause
+
+    $$P(x\text{ esté en la posición }0)=\frac{1}{n}$$
+    $$P(x\text{ esté en la posición }1)=\frac{1}{n}$$
+    $$\dots$$
+    $$P(x\text{ esté en la posición }n-1)=\frac{1}{n}$$
+
+    Por tanto, la posición esperada es:
+
+\[
+\sum_{i=0}^{n-1} P(x \text{ esté en la posición } i)\cdot i
+= \sum_{i=0}^{n-1} \frac{1}{n}\cdot i
+= \frac{1}{n}\sum_{i=0}^{n-1} i
+= \frac{1}{n}\cdot \frac{(n-1)n}{2}
+= \frac{n-1}{2}.
+\]
+      
+\end{itemize}
+
+    
+\end{frame}
+
+\begin{frame}{Caso promedio}
+
+\begin{itemize}
+    \item En otras palabras, si $x$ está en el array la posición esperada es la mitad $\frac{n-1}{2}$.
+    \item Si $x$ está en el array, el tiempo promedio sería:
+    $$t_{p,x\text{ en array}}(n)=c_1 + c_2 +c_3 \cdot \left(\frac{n-1}{2} + 1\right) + c_4  \left(\frac{n-1}{2}\right)$$
+    \pause
+    
+    \item Si $x$ no está en el array, ya sabemos que se corresponde con el peor caso. Por tanto,
+    $$t_p(n) = p\cdot t_{p,x\text{ en array}}(n) + (1-p)\cdot t_M(n)$$
+\end{itemize}
+
+\begin{block}{}
+Como veis, calcular el tiempo promedio no es trivial. 
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Caso promedio}
+
+En la asignatura nos centraremos sobre todo en el peor y mejor caso (salvo alguna excepción). Razones:
+\begin{itemize}
+    \item El caso promedio es complicado de calcular
+    %\item Se \textit{abusa} mucho de las hipótesis iniciales
+    \item El tiempo promedio suele ser \textit{parecido} al peor caso
+\end{itemize}
+
+    
+\end{frame}
+
+% -------------------------
+\subsection{Medir tiempos}
+% -------------------------
+
+\begin{frame}{Medir tiempo en algoritmos, bases}
+Dado un algoritmo, pasos a seguir:
+\begin{enumerate}
+    \item Entended qué hace el algoritmo (y, en la medida de lo posible, qué problema se resuelve)
+    \item Identificad el tamaño de entrada (ejemplo, tamaño del array, número de nodos, etc.)
+    \item Identificad si hay mejor caso o peor caso y bajo qué condiciones se dan
+    \item Empezad a contar instrucciones llegando a un chorizo
+    \item Agrupar constantes y reducir el chorizo
+\end{enumerate}
+    
+\end{frame}
+
+\begin{frame}{Conteo de instrucciones, bases}
+\begin{itemize}
+    \item Para medir el tiempo de un algoritmo contamos sus instrucciones en términos de constantes $c_i$ (según el modelo RAM)
+    \item Por cada instrucción o línea con tiempo de ejecución constante, sumar una constante, que será diferente para tipos de instrucción distintas
+    \item Llamadas a funciones: calcular primero el tiempo las funciones que no llaman a otras, e insertar ese tiempo en el conteo
+    \item Los bucles FOR se pueden expresar como un sumatorio, con los límites del for como límites del sumatorio:
+\begin{block}{}
+% Requires: \usepackage{amsmath}
+\begin{table}[h]
+    \centering
+    \label{tab:placeholder_label}
+    \begin{tabular}{ccc}
+        $\displaystyle \sum_{i=1}^{n} k = kn$ 
+        & $\displaystyle \sum_{i=a}^{b} k = k(b-a+1)$ 
+        & $\displaystyle \sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ \\[1.0ex]
+        $\displaystyle \sum_{i=a}^{b} r^{i} = \frac{r^{b+1}-r^{a}}{r-1}$ 
+        & 
+        & $\displaystyle \sum_{i=1}^{n} i^{2} \approx \int_{0}^{n} i^{2} \, di = \left[ \frac{i^{3}}{3} \right]_{0}^{n} = \frac{n^{3}}{3}$ 
+    \end{tabular}
+\end{table}
+\end{block}
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}[fragile]{Conteo de instrucciones, ejemplos}
+Ejercicio: Estudia el tiempo de ejecución $t(n)$ en este ejemplo en el que $t_m(n)=t_M(n)$:
+\begin{minted}[linenos,fontsize=\small]{C++}
+int fibonacci(int n) {
+    if (n == 0 || n == 1)
+        return n;
+    int fnm2 = 0;   // F(n-2)
+    int fnm1 = 1;   // F(n-1)
+    int fn;
+    for (int i = 2; i <= n; ++i) {
+        fn = fnm1 + fnm2;
+        fnm2 = fnm1;
+        fnm1 = fn;
+    }
+    return fn;
+}
+\end{minted}
+\end{frame}
+
+\begin{frame}[fragile]{Conteo de instrucciones, ejemplos (2)}
+Ejercicio: Estudia el tiempo de ejecución en este ejemplo en el que $t_m(n)<t_M(n)$:
+%\begin{minted}[linenos,fontsize=\small]{C++}
+%    int i = 0;
+%    int j = (n - 1) / 2;
+%    A[i][j] = 1;
+%    int key = 2;
+%    int cuadrado = n * n;
+%    while (key <= cuadrado) {
+%        int k = (i - 1 + n) % n;   // (i-1) mod n
+%        int l = (j - 1 + n) % n;   // (j-1) mod n
+%        if (A[k][l] != 0) {
+%            i = (i + 1) % n;
+%        } else {
+%            i = k;
+%            j = l;
+%        }
+%        A[i][j] = key;
+%        key = key + 1;
+%    }
+%\end{minted}
+\begin{minted}[linenos,fontsize=\small]{C++}
+int longestIncreasingContiguous(int A[], int n) {
+    int mejor = 1;
+    for (int i = 0; i < n; ++i) {
+        int len = 1;
+        int j = i + 1;
+        while (j < n && A[j] > A[j - 1]) {
+            ++len;
+            mejor = max(mejor, len);
+            ++j;
+        }
+    }
+    return mejor;
+}
+ 
+\end{minted}
+\pause 
+\begin{itemize}
+\item Mejor caso: array ordenado de manera decrediente: $t_m(n) = an+b$
+\item Peor caso: array ordenado de manera creciente: $t_M(n) =an^2+bn+d$
+\end{itemize}
+\end{frame}

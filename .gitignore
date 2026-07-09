@@ -216,3 +216,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Jupyter Book / uv / this project
+.venv/
+book/_build/
+.jupyter_cache/
+*.o
+a.out
+

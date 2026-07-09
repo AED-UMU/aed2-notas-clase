@@ -1,0 +1,108 @@
+\subsection{Cambio de monedas \emoji{coin}}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item Tenemos $n$ monedas (identificadas por $O=\{1,\dots,n\}$) con valores $V=\{v_1,\dots,v_n\}$.
+    \item Nos dan una cantidad $C$ que tenemos que devolver usando ese sistema monetario.
+    \item \textbf{Objetivo:} Devolver la cantidad $C$ minimizando el número de monedas.
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+Por ejemplo: en el Euro tenemos, $$V=\{0.01\text{\emoji{coin}}, 0.02\text{\emoji{coin}}, 0.05\text{\emoji{coin}}, 0.1\text{\emoji{coin}}, 0.2\text{\emoji{coin}}, 0.5\text{\emoji{coin}}, 1\text{\emoji{coin}}, 2\text{\emoji{coin}}\}$$ y queremos devolver la cantidad $3,89$.
+\pause
+Las soluciones se representan como una tupla de $n$, $0 \leq x_i$ que indica la cantidad de monedas de valor $i$.
+
+$$S=(0, 2, 1, 1, 1, 1,1,1), \text{Total de monedas} = 8$$
+\end{frame}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+
+Mientras no hayamos devuelto la cantidad de monedas o nos queden monedas:
+
+\begin{itemize}
+    \item Escogemos una moneda y la cantidad de esa moneda
+    \item Modificamos la cantidad a devolver
+\end{itemize}
+
+\pause 
+\begin{block}{Criterio voraz}
+Seleccionamos la moneda más alta posible y devolvemos la máxima cantidad de
+monedas posible.
+\end{block}
+
+\end{frame}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+Por ejemplo: en el Euro tenemos, $$V=\{0.01\text{\emoji{coin}}, 0.02\text{\emoji{coin}}, 0.05\text{\emoji{coin}}, 0.1\text{\emoji{coin}}, 0.2\text{\emoji{coin}}, 0.5\text{\emoji{coin}}, 1\text{\emoji{coin}}, 2\text{\emoji{coin}}\}$$ y queremos devolver la cantidad $5,89$, ¿cómo se ejecutaría el algoritmo?
+
+\pause
+\begin{enumerate}
+    \item $2$ monedas de $2$ euros, nos queda $C=5,89-4=1,89$
+    \pause
+    \item $1$ moneda de $1$ euro, nos queda $C=0,89$
+    \pause
+    \item $1$ moneda de $0.5$, nos queda $C=0,39$
+    \pause
+    \item $1$ moneda de $0.2$, nos queda $C=0,19$
+    \pause
+    \item $1$ moneda de $0.1$, nos queda $C=0,09$
+    \pause
+    \item $1$ moneda de $0.5$, nos queda $C=0,04$
+    \pause
+    \item $2$ monedas de $0.2$, nos queda $C=0,00$
+    
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[fragile]{Cambio de monedas \emoji{coin}: algoritmo}
+
+\begin{minted}[fontsize=\tiny]{cpp}
+vector<int> cambioMonedas(const vector<int>& V, int C) {
+    int n = V.size();
+    vector<int> S(n, 0);
+
+    for (int i = n - 1; i >= 0; --i) {
+        S[i] = C / V[i];   // máxima cantidad de monedas de ese valor
+        C = C % V[i];      // cantidad restante
+    }
+
+    return S;
+}
+
+int main() {
+    // Valores en céntimos: 1, 2, 5, 10, 20, 50, 100, 200
+    vector<int> V = {1, 2, 5, 10, 20, 50, 100, 200};
+
+    // 5,89 euros = 589 céntimos
+    int C = 589;
+
+    vector<int> S = cambioMonedas(V, C);
+
+    cout << "Solucion S = (";
+    for (int i = 0; i < S.size(); ++i) {
+        cout << S[i];
+        if (i < S.size() - 1) cout << ", ";
+    }
+    cout << ")" << endl;
+
+    return 0;
+}
+\end{minted}
+
+\end{frame}
+
+\begin{frame}{Cambio de monedas \emoji{coin}}
+El algoritmo voraz del cambio de monedas siempre satisface la reducción del tamaño del problema y subestructura óptima. Dependiendo del sistema monetario, puede llegar a satisfacer la propiedad de la decisión voraz.
+
+\pause
+
+\begin{itemize}
+    \item Para el Euro y el Dollar, el algoritmo satisface la propiedad de la decisión voraz.
+    \item Para $V=\{1,3,4\}$, el algoritmo voraz no devuelve la solución óptima. Por ejemplo, ejecutad el algoritmo con $C=6$ y $V$ como sistema monetario.
+    \item En la literatura, los sistemas monetarios para los cuales el algoritmo voraz devuelve la solución óptima se les llaman \textbf{sistemas monetarios canónicos}.
+\end{itemize}
+\end{frame}

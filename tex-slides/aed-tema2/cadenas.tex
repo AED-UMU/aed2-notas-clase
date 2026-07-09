@@ -1,0 +1,112 @@
+% --------------------------------------------------
+\section{Subarray de suma máxima}
+% --------------------------------------------------
+
+% --------------------------------------------------
+\begin{frame}[fragile]{Subarray de suma máxima}
+
+\begin{block}{Problema:} Dado un array $A$ de enteros, encontrar el subarray suma máxima. 
+\end{block}
+
+Método de fuerza bruta ($\Theta(n^2)$):
+    
+\begin{minted}[fontsize=\footnotesize]{c++}
+    struct Resultado {int suma; int inicio; int fin; };
+    Resultado maxSubArrayFuerzaBruta(const vector<int>& A) {
+        int n = A.size();      int mejorSuma = INT_MIN;
+        int mejorInicio = 0;   int mejorFin = 0;
+        for (int i = 0; i < n; i++) {
+            int suma = 0;
+            for (int j = i; j < n; j++) {
+                suma += A[j];
+                if (suma > mejorSuma) {
+                    mejorSuma = suma;
+                    mejorInicio = i;
+                    mejorFin = j;
+        }}}
+        return {mejorSuma, mejorInicio, mejorFin};
+    }
+\end{minted}
+
+\end{frame}
+
+% --------------------------------------------------
+
+\begin{frame}[fragile]{Subarray de suma máxima}
+\begin{block}{Reto:}
+Mejorar $\Theta(n^2)$ utilizando DyV. \\
+\end{block}
+\begin{block}{Nota:}
+Con \textit{Programación Dinámica} (tema 4), podremos resolverlo en $\Theta(n)$.
+\end{block}
+ 
+Resolución por DyV...  Para $A[p..q]$, la solución puede estar en:
+\begin{itemize}
+\item En la mitad izquierda
+\item En la mitad derecha
+\item Cruzando la frontera
+\end{itemize}
+Lo que nos lleva a un tiempo (ahora veremos el código)
+\[
+t(n)=2t(n/2)+\Theta(n)
+\]
+Aplicamos el teorema maestro, con $a=2$, $b=2$ y $c=1$:
+\[
+t(n)\in \Theta(n \log n)
+\]
+\end{frame}
+% --------------------------------------------------
+\begin{frame}[fragile]{Subarray de suma máxima}
+    
+\begin{minted}[fontsize=\footnotesize]{c++}
+struct Resultado {int suma; int inicio; int fin; };
+
+Resultado maxSubArray(vector<int>& A, int p, int q) {  
+    if (p == q) return {A[p], p, q}; // Caso base
+    int m = (p + q) / 2;             // Dividir
+    // Subproblemas, resueltos recursivamente
+    Resultado Rizq   = maxSubArray(A, p, m);       
+    Resultado Rder   = maxSubArray(A, m + 1, q);
+    // Combinar: examinar frontera y elegir la mejor opción    
+    Resultado Rfront = maxFrontera(A, p, m, q);
+    if (Rizq.suma >= Rder.suma && Rizq.suma >= Rfront.suma)
+        return Rizq;
+    else if (Rder.suma >= Rizq.suma && Rder.suma >= Rfront.suma)
+        return Rder;
+    else
+        return Rfront;
+}
+\end{minted}
+
+\end{frame}
+% --------------------------------------------------
+
+\begin{frame}[fragile]{Subarray de suma máxima} 
+    
+\begin{minted}[fontsize=\footnotesize]{c++}
+Resultado maxFrontera(vector<int>& A, int p, int m, int q) {
+    // Mejor suma hacia la izquierda
+    int suma = 0; int sumaIzquierda = INT_MIN; int indiceIzq = m;
+    for (int i = m; i >= p; i--) {
+        suma += A[i];
+        if (suma > sumaIzquierda) {
+            sumaIzquierda = suma;
+            indiceIzq = i;
+        }
+    }
+    // Mejor suma hacia la derecha
+    suma = 0; int sumaDerecha = INT_MIN; int indiceDer = m + 1;
+    for (int i = m + 1; i <= q; i++) {
+        suma += A[i];
+        if (suma > sumaDerecha) {
+            sumaDerecha = suma;
+            indiceDer = i;
+        }
+    }
+    return {sumaIzquierda + sumaDerecha, indiceIzq, indiceDer};
+}
+\end{minted}
+
+\end{frame}
+% --------------------------------------------------
+

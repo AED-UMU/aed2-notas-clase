@@ -1,0 +1,451 @@
+\section{Algoritmo voraz y el problema de la \emoji{frog}}
+\begin{frame}
+\frametitle{Algoritmo voraz}
+\begin{block}{Definición}
+Los algoritmos voraces (o de avance rápido) son un tipo de algoritmos que construyen la solución paso a paso y, en cada paso, toma un decisión que es \textit{localmente óptima} con la esperanza de que, al final, lleguemos a la solución óptima global.
+\end{block}
+
+\begin{enumerate}
+    \item Una vez que se toma la decisión, no hay vuelta atrás
+    \item Cuando se toma un decisión, el problema se transforma en uno con las mismas reglas pero \textit{más pequeño}
+    \item Se suelen utilizar en problemas de optimización
+    \item Hay veces que obtenemos la solución óptima usando un algoritmo voraz (en los \textbf{algoritmos clásicos}) y otras que no (\textbf{aproximaciones voraces})
+    \item Suelen ser métodos iterativos muy rápidos y eficientes
+\end{enumerate}
+\end{frame}
+
+\begin{comment}
+\begin{frame}{Algoritmo voraz: ¿cuándo devuelve la solución óptima?}
+
+Un algoritmo voraz devuelve la solución óptima cuando:
+\begin{itemize}
+    \item El problema satisface la \textbf{subestructura óptima}: 
+una solución óptima para el problema completo contiene en sí misma las soluciones óptimas para sus subproblemas.
+    \item La \textbf{propiedad voraz}: existe una solución óptima que contiene a la voraz.
+\end{itemize}
+    
+\end{frame} 
+\end{comment}
+
+
+
+\begin{comment}
+\begin{frame}{Algoritmo voraz: esquema \textit{puro}}
+
+Dado un problema $P$ y una solución $S$ inicialmente vacía, el algoritmo voraz hace lo siguiente:
+
+\begin{enumerate}
+    \item Se toma una \textbf{decisión voraz} en base a \textit{información local} de $P$ y se añade a la solución $S$. Si es la solución final, terminamos.
+    \item Se construye un subproblema $P'$ en base a la decisión voraz de la misma naturaleza que $P$.
+    \item Volver a ejecutar 1 y 2 para $P'$ hasta que tengamos la solución final.
+\end{enumerate}
+
+
+\end{frame}
+\end{comment}
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+
+\begin{block}{Descripción del problema}
+\begin{itemize}
+    \item La rana empieza en la posición $0$ y quiere llegar a la posición $n$.
+    \item Hay nenúfares en varias posiciones. Hay uno en la posición $0$ y otra en la posición~$n$.
+    \item La rana puede saltar, como máximo, $d$ unidades en un solo salto.
+    \item \textbf{Objetivo:} Encontrar el camino que la rana debería seguir que minimize el número de saltos. Se asume que existe una solución.
+\end{itemize}
+\end{block}
+
+    
+\end{frame}
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+\begin{center}
+\includegraphics[scale=0.3]{ranita2.png}
+\end{center}
+\pause
+\textbf{Decisión voraz:} en cada paso escoger el nenúfar más alejado.
+    
+\end{frame}
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+\begin{itemize}
+    \item Nos ponemos en el primer nenúfar $i=0$
+    \item Inicializamos la solución a $S=[0]$
+    \item Mientras la posición actual $i< n$ hacer:
+
+\begin{enumerate}
+    \item Tomar el nenúfar más alejado dentro del alcance
+    \item Actualizar $i$ a ese nenúfar
+    \item Meter $i$ en la solución
+\end{enumerate}
+\end{itemize}
+
+
+%En nuestro ejemplo tenemos que resolver $P(0,n)$.
+
+
+
+    
+\end{frame}
+
+\begin{frame}[fragile]{Ejemplo: el problema de la rana \emoji{frog}}
+
+\begin{minted}[fontsize=\tiny]{c++}
+vector<int> caminoGreedy(const vector<int>& nenufares, int d) {
+    vector<int> camino;
+    int n = nenufares.size() - 1; 
+    int i = 0; 
+    camino.push_back(i);
+
+    while (i < n) {
+        int siguiente = -1;
+        // buscamos el nenúfar más lejano alcanzable
+        for (int j = i + 1; j <= min(i + d, n); j++) {
+            if (nenufares[j] == 1) {
+                siguiente = j;
+            }
+        }
+        // se asume que siempre hay solución
+        i = siguiente;
+        camino.push_back(i);
+    }
+    return camino;
+}
+
+int main() {
+    vector<int> nenufares = {1, 0, 1, 1, 0, 1, 0, 1}; // posiciones 0..7
+    int d = 3;
+    vector<int> camino = caminoGreedy(nenufares, d);
+    return 0;
+}
+    
+\end{minted}
+
+\end{frame}
+
+\begin{frame}{Teorema del algoritmo voraz}
+
+Para este problema, ¿el algoritmo voraz devuelve la solución óptima?
+\pause
+
+En general, probar que un algoritmo voraz devuelve la solución óptima, no es trivial...
+
+\begin{center}
+    
+\includegraphics[scale=0.3]{output-onlinepngtools.png}
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}{Teorema del algoritmo voraz}
+
+\begin{block}{Teorema del algoritmo voraz}
+Dado un algoritmo voraz diseñado para un problema de optimización, el algoritmo devuelve la solución óptima
+si se cumplen estas condiciones:
+
+\begin{itemize}
+    \item \textbf{Reducción del tamaño del problema}: tras una decisión, el subproblema restante es de la misma naturaleza que el original pero de menor tamaño
+    \item \textbf{Propiedad de la decisión voraz}: existe una solución óptima que contiene la decisión voraz 
+    \item \textbf{Subestructura óptima}: una solución óptima para el problema completo contiene en sí misma las soluciones óptimas para sus subproblemas
+    
+    %una vez tomada una decisión, el resto del problema se resuelve igual
+    %Si $P$ contiene soluciones óptimas de todos los subproblemas $\Rightarrow$ podemos resolver el subproblema que queda de la misma manera. %Sea l la elección voraz y S' la solución al problema P', entonces l unido a S' es una solución de S
+\end{itemize}
+\end{block}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.25\linewidth]{gvsdp.png}
+\end{figure}
+\end{frame}
+
+\begin{comment}
+
+
+\begin{frame}{Voraces vs PD}
+
+\begin{itemize}
+    \item Para que el voraz devuelva la solución óptima necesita ambas propiedades
+    \item La PD solo necesita la subestructura óptima (superposición de subproblemas y subproblemas polinómicos es para que sea rápido)
+\end{itemize}
+
+
+\end{frame}
+
+\end{comment}
+
+\begin{frame}{Teorema del algoritmo voraz: idea de la demostración}
+
+\textbf{1. Base de la inducción ($n=1$):} \\
+Si el problema requiere una sola decisión, el algoritmo elige la opción $g$ que es localmente óptima. Dado que no hay más decisiones, $g$ constituye la solución completa. Por la propiedad de elección voraz, existe una solución óptima que contiene a $g$, por lo tanto, la solución voraz es óptima.
+
+\medskip
+\textbf{2. Hipótesis de inducción:} \\
+Supongamos que para cualquier problema que requiera $k < n$ decisiones, el algoritmo voraz produce una solución óptima.
+
+\end{frame}
+
+\begin{frame}{Teorema del algoritmo voraz}
+
+\textbf{3. Paso inductivo:} \\
+Sea $P$ un problema que requiere $n$ decisiones. Sea $g$ la primera elección realizada por el algoritmo voraz.
+\begin{itemize}
+    \item Por la \textit{Propiedad de Elección Voraz}, existe una solución óptima $S_{opt}$ tal que $g \in S_{opt}$. Podemos escribirla como:
+    $$S_{opt} = g || S'_{opt}$$
+    donde $S'_{opt}$ es la solución al subproblema restante $P'$.
+    \item Por la \textit{Subestructura Óptima}, si $S_{opt}$ es óptima para $P$, entonces $S'_{opt}$ debe ser necesariamente una solución óptima para el subproblema $P'$.
+    \item Como el subproblema $P'$ requiere $<n$ decisiones, aplicamos la \textit{Hipótesis de Inducción}: el algoritmo voraz encontrará una solución óptima para $P'$. Sea esta solución $S_{voraz}'$.
+\end{itemize}
+
+%\textbf{Conclusión:}
+%$S_{voraz} = \{g\} \cup S_{voraz}'$ (la solución que devuelve el algoritmo voraz) es la solución óptima global.
+\end{frame}
+
+\begin{frame}{Teorema del algoritmo voraz: idea de la demostración}
+
+Se tiene lo siguiente:
+
+\begin{itemize}
+    \item $S_{voraz} = g || S_{voraz}'$ es la solución que devuelve el algoritmo voraz que resuelve $P$
+    \item $S'_{opt}$ y $S_{voraz}'$ resuelve el mismo $P'$
+    \item Ambas
+    $$S_{opt} = g || S'_{opt},$$
+$$S_{voraz} = g || S_{voraz}'$$
+tienen el mismo valor y son óptimas de $P$ ya que:
+
+\begin{itemize}
+    \item Ambas empiezan por lo mismo
+    \item $S_{voraz}'$ y $S'_{opt}$ tienen el mismo valor y son óptimas de $P'$
+\end{itemize}
+%empiezan por $\{g\}$ y el resto tiene el mismo valor óptimo. Por tanto, ambas son soluciones óptimas con el mismo valor.
+
+\end{itemize}
+
+
+
+
+
+    
+\end{frame}
+
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+
+\begin{block}{\textit{Teorema} del algoritmo voraz aplicado a \emoji{frog}}
+
+\begin{itemize}
+    \item Reducción del tamaño del problema: si salto $x_1\rightarrow x_2$, entonces el problema se reduce a llegar de $x_2$ a $n$
+    \item Propiedad de la decisión voraz: si estoy en la posición $i$ y escojo el más alejado $l$, existe una solución óptima que empieza por $l$.
+    \item Subestructura óptima: sea $S(0, n)$ la secuencia mínima de saltos para ir de $0$ a $n$. Si el primer salto de una solución óptima llega a la posición $x_1$, entonces el conjunto de los saltos restantes es la solución óptima del subproblema  de ir a $n$ desde $x_1$.
+    
+    %Sea $l$ la decisión voraz y $S'$ la solución de $P(l,f)$, entonces $l$ concatenado con $S'$ es la solución óptima de $P(i,f)$.
+    
+    %Subestructura óptima: sea $s$ una solución óptima de $P$ y sea $l$ su primer elemento. Entonces $S-\{l\}$ es una solución óptima de empezar por el nenúfar de la posición $l$. % sea l la decisión voraz, y S' la solución de P(l, f). Entonces l unido a S' es la solución de P(i, f). 
+    %Existe W solución de P, |W| < |S' u l |
+    %Si W contiene a l como primer elemento, entonces |W - l| = |W| - 1 < |S'| contradiccion
+    %Si W contiene a l pero no como primer elemento, entonces |W -l -L| < | W| -1 
+    %Si W no contiene a l, entonces tiene que haber |L|>0 antes de l, A = W - L, |A| = |W| - |L| < |S'|
+\end{itemize}
+\end{block}
+    
+\end{frame}
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+
+\begin{block}{Lema}
+    Propiedad de la decisión voraz: si estoy en la posición $i$ y escojo el más alejado $l$, existe una solución óptima $S(i,f)$ que empieza por $l$.
+\end{block}
+\pause
+
+\textbf{Demostración.} Esta propiedad se suele demostrar partiendo de una solución óptima y construyendo otra que contenga a la decisión voraz.
+Sea $S := S(i,j)$ una solución óptima de ir del nenúfar $i$ a $f$. Tenemos varias opciones:
+\begin{enumerate}
+    \item $l$ está en $S$ como primer elemento. En este caso hemos terminado.
+    \item $l$ está en $S$ pero no como primer elemento. Esto no puede ser, pues entonces podríamos construir un $|S'|<|S|$ quitando todos los que hay antes que $l$.
+    \item $l$ no está en $S$. Entonces $S$ se puede descomponer en $L_1||L_2$ donde $L_1$, $L_2$ son los que están antes, después de $l$ respectivamente. Si construimos $S'=l||L_2$ tenemos que $|S'| \leq|S|$ ya que $|L_1| \geq 1$.
+\end{enumerate}
+
+    
+\end{frame}
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+
+\begin{block}{Lema}
+    Subestructura óptima: sea $S(0, n)$ la secuencia mínima de saltos para ir de $0$ a $n$. Si el primer salto de una solución óptima llega a la posición $x_1$, entonces el conjunto de los saltos restantes es la solución óptima del subproblema  de ir desde $x_1$ a $n$.
+    %Subestructura óptima: sea $S$ una solución óptima de $P(i, f)$ y sea $l$ su primer elemento. Entonces $S-\{l\}$ es una solución óptima de empezar por el nenúfar de la posición $l$ ($P(l,f)$).
+\end{block}
+\pause
+\textbf{Demostración.} Sea $S(0,n)$ una solución óptima (es decir, con el mínimo número de saltos) para ir de $0$ a $n$, y sea $x_1$ la posición alcanzada en el primer salto. Entonces podemos escribir:
+$$
+S(0,n) = \{0 \to x_1\} \cup S(x_1,n)
+$$
+donde $S(x_1,n)$ representa la secuencia de saltos desde $x_1$ hasta $n$.
+
+Supongamos, por contradicción, que $S(x_1,n)$ no es óptima. Entonces existe otra solución $S^*(x_1,n)$ con menor número de saltos, es decir:
+$$
+|S^*(x_1,n)| < |S(x_1,n)|
+$$
+
+    %Si W contiene a l pero no como primer elemento, entonces |W -l -L| < | W| -1 
+    %Si W no contiene a l, entonces tiene que haber |L|>0 antes de l, A = W - L, |A| = |W| - |L| < |S'|
+
+
+%Por reducción al absurdo. Supongamos que $W=S-\{l\}$ no es una solución óptima del subproblema y existe una solución óptima llamada $S'$ tal que $|S'|<|W|$. Nótese entonces que $\{l\}\cup S'$ es una solución válida para el problema grande. Pero entonces $|\{l\}\cup S'| = |S'| + 1 < |W| + 1 = |S|.$ Es decir, $S$ no es solución óptima del problema grande.
+    
+\end{frame}
+
+\begin{frame}{Ejemplo: el problema de la rana \emoji{frog}}
+
+Construimos entonces una nueva solución completa:
+$$
+S^*(0,n) = \{0 \to x_1\} \cup S^*(x_1,n)
+$$
+
+El número de saltos de esta nueva solución es:
+$$
+|S^*(0,n)| = 1 + |S^*(x_1,n)| < 1 + |S(x_1,n)| = |S(0,n)|
+$$
+
+Lo cual contradice el hecho de que $S(0,n)$ era una solución óptima.
+
+Por tanto, $S(x_1,n)$ debe ser óptima, lo que demuestra la propiedad de subestructura óptima.
+    
+\end{frame}
+
+\begin{frame}[fragile]{Esquema general de un algoritmo voraz}
+\begin{algorithm}[H]
+\caption{Algoritmo voraz}
+\begin{algorithmic}[1]
+\State \textbf{Procedimiento} voraz($S$: CjtoSolución)
+\State $S \gets \emptyset$
+\State $C \gets \text{generarCandidatos}(S,\dots)$
+\While{$C \neq \emptyset$ y no $\text{solución}(S)$}
+    \State $x \gets \text{seleccionar}(C)$
+    \State $C \gets C - \{x\}$
+    \If{$\text{factible}(S,x)$}
+        \State $\text{insertar}(S,x)$
+        \State $C \gets \text{generarCandidatos}(S,\dots)$ \Comment{opcional}
+    \EndIf
+\EndWhile
+\If{no $\text{solución}(S)$}
+    \State \Return ``No se puede encontrar solución''
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+\end{frame}
+
+\begin{frame}{Esquema general de un algoritmo voraz}
+
+\begin{itemize}
+    \item $S$ es la solución
+    \item $C$ es el conjunto de candidatos
+    \item \texttt{solución($S$)} indica si $S$ es una solución final al problema
+    \item \texttt{seleccionar($C$)} devuelve al elemento más prometedor (similar a la decisión voraz)
+    \item \texttt{factible($S,x$)} indica si es posible construir una solución añadiendo $x$ a $S$
+    \item \texttt{insertar($S$, $x$)} inserta $x$ en $S$
+    \item \texttt{generarCandidatos($S,\dots$)} genera los candidatos que son seleccionables en cada paso
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}[fragile]{Problema de la rana \emoji{frog} y esquema}
+
+\begin{columns}
+\begin{column}{0.5\textwidth}
+   \begin{algorithm}[H]
+\caption{Algoritmo voraz}
+\begin{algorithmic}[1]
+\State \textbf{Procedimiento} voraz($S$: CjtoSolución)
+\State $S \gets \emptyset$
+\State $C \gets \text{generarCandidatos}(S,\dots)$
+\While{$C \neq \emptyset$ y no $\text{solución}(S)$}
+    \State $x \gets \text{seleccionar}(C)$
+    \State $C \gets C - \{x\}$
+    \If{$\text{factible}(S,x)$}
+        \State $\text{insertar}(S,x)$
+        \State $C \gets \text{generarCandidatos}(S,\dots)$
+    \EndIf
+\EndWhile
+\If{no $\text{solución}(S)$}
+    \State \Return ``No sol''
+\EndIf
+\end{algorithmic}
+\end{algorithm}
+\end{column}
+\begin{column}{0.5\textwidth} 
+    \begin{itemize}
+        \item $S$ lista de posiciones inicializada con el primer elemento.
+        \item \texttt{generarCandidatos($S$)} da las posiciones que son alcanzables desde la posición actual (dado por el último elemento de $S$).
+        \item \texttt{seleccionar($C$)} devuelve la posición más alejada.
+        \item \texttt{factible($S$,$x$)} devuelve \texttt{true} si hay un nenúfar en esa posición.
+        \item \texttt{insertar($S,x$)} inserta el elemento al final de $S$.
+        \item \texttt{solución($S$)} indica si el último elemento de $S$ es la posición $n$.
+    \end{itemize}
+\end{column}
+\end{columns}
+    
+\end{frame}
+
+\begin{frame}{Problema de la rana \emoji{frog} y esquema}
+
+Siguiendo este esquema, el algoritmo quedaría así:
+\begin{enumerate}
+    \item $S=[0]$ \rhd inicializamos la solución al primer elemento
+    \item $C=\texttt{generarCandidatos($S$)}$ \rhd posiciones alcanzables desde $0$
+    \item mientras $C\neq\emptyset$ y no $\texttt{solución}(S)$ hacer
+    \begin{enumerate}
+        \item $x := \texttt{seleccionar}(C)$ \rhd la posición más alejada
+        \item $C := C-\{x\}$
+        \item si $\texttt{factible}(S,x)$ \rhd¿hay un nenúfar en $x$?
+        \begin{enumerate}
+            \item $\texttt{insertar}(S,x)$
+            \item $C=\texttt{generarCandidatos}(S)$ \rhd regeneramos candidatos, alcanzables desde el último elemento de $S$
+        \end{enumerate}
+    
+    \end{enumerate}
+    \item si no $\texttt{solución}(S)$ hacer
+    \begin{enumerate}
+        \item devolver \texttt{NO HAY SOLUCIÓN}
+    \end{enumerate}
+    \item devolver $S$
+\end{enumerate}
+    
+\end{frame}
+
+
+%\begin{frame}{Esquema general}
+
+%\includegraphics[scale=0.3]{esquema_voraz.png}
+    
+%\end{frame}
+
+%\begin{frame}{Esquema general}
+
+%\begin{columns}
+%\column{0.5\textwidth}
+%\includegraphics[scale=0.15]{esquema_voraz.png}
+
+%\column{0.5\textwidth}
+
+%\begin{enumerate}
+    %\item Sea $J$ un conjunto vacío de saltos
+    %\item Sea $x$ nuestra posición actual
+    %\item Mientras $x<n$
+    %\begin{enumerate}
+        %\item Encontrar el nenúfar más lejano $l$ alcanzable desde $x$ que no esté después de $n$
+        %\item Añadir a $l$ a $J$
+        %\item Asignar $l$ a $x$
+   % \end{enumerate}
+    %\item Devolver $J$
+    
+%\end{enumerate}
+
+%\end{columns}
+    

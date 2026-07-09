@@ -1,0 +1,66 @@
+name: Build and deploy Jupyter Book
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Only one concurrent deployment, but do not cancel in-progress runs since
+# we want the last push to always finish deploying.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Install the C++ Jupyter kernel (xeus-cpp) via micromamba
+        uses: mamba-org/setup-micromamba@v2
+        with:
+          environment-file: environment-cpp.yml
+          environment-name: aed2-cpp
+          init-shell: bash
+          cache-environment: true
+
+      - name: Sync Python dependencies (uv)
+        run: uv sync --locked
+
+      - name: Register the C++ kernel's Jupyter data directory
+        run: |
+          echo "JUPYTER_PATH=${MAMBA_ROOT_PREFIX}/envs/aed2-cpp/share/jupyter" >> "$GITHUB_ENV"
+
+      - name: Sanity check both kernels are visible
+        run: uv run jupyter kernelspec list
+
+      - name: Build the book (executes every C++ and Python code cell)
+        run: uv run jupyter-book build book/
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: book/_build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

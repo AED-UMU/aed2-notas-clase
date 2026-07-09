@@ -1,0 +1,143 @@
+\documentclass[aspectratio=169]{beamer}
+%\usetheme{Madrid}
+\usepackage[spanish]{babel}
+\usecolortheme{default}
+\usepackage{emoji}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{minted}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{mathtools}
+\makeatletter
+\newcases{centercases}{\quad}
+  {\hfil$\m@th\displaystyle{##}$\hfil}
+  {$\m@th\displaystyle{##}$\hfil}{\lbrace}{.}
+\makeatother
+
+\usepackage{comment}
+
+% Define Python syntax highlighting
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    showstringspaces=false,
+    frame=none,
+    breaklines=true,
+    numbersep=4pt, % Reduce space between numbers and text
+    xleftmargin=10pt % Reduce left margin for compactness
+}
+
+
+\usepackage{fontspec}
+\setmainfont{Nunito} % o la que prefieras
+\setbeamertemplate{section in toc}[sections numbered]
+% Para emojis (usar una fuente válida del sistema)
+
+
+% -------------------------
+%     COLORES SUAVES
+% -------------------------
+\definecolor{softBg}{HTML}{F6F0F6}
+\definecolor{pastelA}{HTML}{7ABFD3}
+\definecolor{pastelB}{HTML}{E9CFE4}
+\definecolor{softText}{HTML}{2E2E2E}
+
+\setbeamercolor{background canvas}{bg=softBg}
+\setbeamercolor{normal text}{fg=softText}
+
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{footline}{
+  \hfill
+  {\color{softText}\scriptsize \insertframenumber/\inserttotalframenumber}
+  \hspace{0.5cm}
+}
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{section title}\Huge\insertsection}%
+    \vfill
+  \end{frame}
+}
+\AtBeginSubsection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{subsection title}\Large\insertsubsection}
+    \vfill
+  \end{frame}
+}
+
+
+% -------------------------
+%     BLOQUES
+% -------------------------
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamercolor{block title}{fg=white,bg=pastelA}
+\setbeamercolor{block body}{bg=white,fg=softText}
+
+
+%Information to be included in the title page:
+\title{Tema 4: Programación dinámica}
+\subtitle{Algoritmos y Estructuras de Datos II}
+\author{\emoji{teacher} Joaquín Cervera López\\ \emoji{teacher} José Antonio Hernández López}%\thanks{No somos primos}
+
+\date{\today}
+
+%\date[VLC 2021] % (optional)
+%{Very Large Conference, April 2021}
+
+
+
+%\logo{\includegraphics[height=1cm]{overleaf-logo}}
+\begin{document}
+
+\frame{\titlepage}
+
+\begin{frame}
+\frametitle{Índice}
+\tableofcontents
+\end{frame}
+
+\input{intro}
+
+\input{mochila}
+
+
+\input{man}
+
+\input{bel}
+
+
+\input{monedas}
+
+\section{Conclusiones \emoji{student}}
+
+\begin{frame}{Conclusiones \emoji{student}}
+
+\begin{itemize}
+    \item Hay dos formas de ver PD: PD con memoización y PD ascendente.
+    \item La idea principal reside en cachear los subproblemas para no repetir cálculos innecesarios.
+    \item En muchos casos, PD transforma recursiones exponenciales en algorimos polinomiales.
+    \item El cálculo del tiempo de ejecución depende de la técnica PD utilizada.
+    \begin{itemize}
+        \item Si PD con memoización, hay que sumar el tiempo no recursivo que se tarda en resolver cada subproblema distinto.
+        \item Si PD ascendente, hay que calcular el tiempo que se tarda en recorrer y rellenar la tabla.
+    \end{itemize}
+\end{itemize}
+    
+\end{frame}
+
+
+\end{document}

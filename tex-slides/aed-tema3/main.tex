@@ -1,0 +1,197 @@
+\documentclass[aspectratio=169]{beamer}
+%\usetheme{Madrid}
+\usepackage[spanish]{babel}
+\usecolortheme{default}
+\usepackage{emoji}
+\usepackage[table]{xcolor}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{minted}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{float}
+\usepackage{mathtools}
+\makeatletter
+\newcases{centercases}{\quad}
+  {\hfil$\m@th\displaystyle{##}$\hfil}
+  {$\m@th\displaystyle{##}$\hfil}{\lbrace}{.}
+\makeatother
+
+\usepackage{comment}
+\usepackage{mathtools}
+\DeclarePairedDelimiter\ceil{\lceil}{\rceil}
+\DeclarePairedDelimiter\floor{\lfloor}{\rfloor}
+
+% Define Python syntax highlighting
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\tiny,
+    keywordstyle=\color{blue},
+    commentstyle=\color{gray},
+    stringstyle=\color{red},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    stepnumber=1,
+    showstringspaces=false,
+    frame=none,
+    breaklines=true,
+    numbersep=4pt, % Reduce space between numbers and text
+    xleftmargin=10pt % Reduce left margin for compactness
+}
+
+\usepackage{fontspec}
+\setmainfont{Nunito} % o la que prefieras
+\setbeamertemplate{section in toc}[sections numbered]
+% Para emojis (usar una fuente válida del sistema)
+
+
+% -------------------------
+%     COLORES SUAVES
+% -------------------------
+\definecolor{softBg}{HTML}{F6F0F6}
+\definecolor{pastelA}{HTML}{7ABFD3}
+\definecolor{pastelB}{HTML}{E9CFE4}
+\definecolor{softText}{HTML}{2E2E2E}
+
+\setbeamercolor{background canvas}{bg=softBg}
+\setbeamercolor{normal text}{fg=softText}
+
+\setbeamertemplate{navigation symbols}{}
+
+\setbeamertemplate{footline}{
+  \hfill
+  {\color{softText}\scriptsize \insertframenumber/\inserttotalframenumber}
+  \hspace{0.5cm}
+}
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{section title}\Huge\insertsection}%
+    \vfill
+  \end{frame}
+}
+\AtBeginSubsection[]{
+  \begin{frame}[plain]
+    \centering
+    \vfill
+    {\usebeamerfont{subsection title}\Large\insertsubsection}
+    \vfill
+  \end{frame}
+}
+
+
+% -------------------------
+%     BLOQUES
+% -------------------------
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamercolor{block title}{fg=white,bg=pastelA}
+\setbeamercolor{block body}{bg=white,fg=softText}
+
+
+%Information to be included in the title page:
+\title{Tema 3: Backtracking}
+\subtitle{Algoritmos y Estructuras de Datos II}
+\author{\emoji{teacher} Joaquín Cervera López\\ \emoji{teacher} José Antonio Hernández López}%\thanks{No somos primos}
+
+\date{\today}
+
+%\date[VLC 2021] % (optional)
+%{Very Large Conference, April 2021}
+
+
+
+%\logo{\includegraphics[height=1cm]{overleaf-logo}}
+\begin{document}
+
+
+
+\frame{\titlepage}
+
+\begin{frame}
+\frametitle{Índice}
+\tableofcontents
+\end{frame}
+
+\input{intro}
+
+\input{subconjunto}
+
+\input{metodologia}
+
+\input{mochila}
+
+\input{trabajos}
+
+
+\section{Conclusiones \emoji{student}}
+
+\begin{frame}{Conclusiones \emoji{student}}
+
+\begin{itemize}
+    \item Bactracking es un recorrido exhaustivo y sistemático del árbol de soluciones.
+    \item Muy ineficientes: órdenes exponenciales o factoriales (debido al tamaño del los árboles).
+    \item Pasos para aplicarlo:
+    \begin{enumerate}
+        \item Determinar forma de la solución
+        \item Escoger esquema según el tipo de problema (decisión, optimización o enumeración)
+        \item Implementar las funciones genéricas
+    \end{enumerate}
+    \item Se pueden optimizar de dos formas:
+    \begin{enumerate}
+        \item Minimizar el trabajo por nodo
+        \item Buena función criterio que pode (esta suele impactar más en el rendimiento)
+    \end{enumerate}
+\end{itemize}
+    
+\end{frame}
+
+
+\section{Bonus}
+
+\begin{frame}{Problema del viajante \emoji{small-airplane}}
+
+\begin{block}{}
+ Sea $G=(V,E)$ un grafo completo (todos los nodos están conectados con todos) no dirigido con pesos positivos en las aristas. El objetivo es encontrar el ciclo hamiltoniano de peso mínimo (el ciclo de peso mínimo que visita todos los nodos una única vez). 
+\end{block}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.3\linewidth]{viajante.pdf}
+\end{figure}
+
+Dos posibles ciclos hamiltonianos serían:
+\begin{itemize}
+    \item $(1,2,3,4)$ con $\text{coste}=w(1,2) + w(2,3) + w(3,4) + w(4,1) =1 + 3 + 2 + 2=8$
+    \item $(2,4,3,1)$ con $\text{coste}=w(2,4) + w(4,3) + w(3,1) + w(1,2)=2 + 2 + 4 + 1=9$
+\end{itemize}
+De estos dos, el mejor es $(1,2,3,4)$ por tener el coste más pequeño.
+
+    
+\end{frame}
+
+\begin{frame}{Coloración de grafos \emoji{crayon}}
+
+\begin{block}{}
+ Sea $G=(V,E)$ un grafo no dirigido (sin \textit{self} aristas) y un entero $m$. ¿Existe una coloración de $m$ colores válida para el grado? Es decir,
+si $(u,v) \in E$, entonces debe cumplirse que:
+
+\[
+c(u) \neq c(v)
+\]
+
+donde $c(v)\in\{0,\dots,m-1\}$ representa el color asignado al vértice $v$.
+\end{block}
+
+
+\begin{itemize}
+    \item Un grafo completo de 3 nodos y $m=2$. Respuesta: No
+    \item Un grafo completo de 3 nodos y $m=3$. Respuesta: Sí
+\end{itemize}
+
+    
+\end{frame}
+
+\end{document}

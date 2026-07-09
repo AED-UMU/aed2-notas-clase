@@ -1,0 +1,159 @@
+
+\section{Análisis experimental}
+
+\begin{frame}{Análisis experimental}
+
+\begin{block}{Análisis experimental}
+    El análisis experimental de algoritmos es el estudio del comportamiento de un algoritmo a partir de mediciones empíricas, obtenidas al ejecutarlo sobre entradas de distinto tamaño, con el objetivo de observar su crecimiento en tiempo.
+\end{block}
+
+¿Por qué lo hacemos?
+\begin{itemize}
+    \item Es complicado comparar dos algoritmos con el mismo $\Theta(f(n))$ con el análisis teórico
+    \item El experimental se suele hacer para \textit{validar} el teórico
+    \item Es útil cuando el análisis teórico es complejo o no es conocido
+\end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Análisis experimental}
+
+En la teoría probamos que
+\[
+t(n)\in\Theta(f(n)).
+\]
+
+Eso, \textbf{informalmente}, quiere decir que
+$$t(n)=a\,f(n) + h(n)$$
+donde $h(n)$ tiene menos orden que $f(n)$. Esto significa que, para valores \textbf{suficientemente grandes} de $n$, el crecimiento de $t(n)$ está dominado por $f(n)$ y $h(n)$ es indiferente.
+
+
+\textbf{De forma informal}, podemos pensar que
+\[
+t(n)=a\,f(n) + h(n)\approx a\,f(n) + b,
+\]
+%donde $a>0$ es una constante de escala y $b$ agrupa costes constantes e independientes de $n$,
+%que no afectan al comportamiento asintótico.
+
+    
+\end{frame}
+
+\begin{frame}{Análisis experimental}
+
+\[
+t(n) \approx a\,f(n) + b,
+\]
+
+En la práctica:
+\begin{itemize}
+    \item No conocemos los valores de $a$ ni de $b$.
+    \item Solo disponemos de mediciones experimentales $(n_i, t(n_i))$.
+\end{itemize}
+
+\medskip
+¿Cómo encontramos $a$ y $b$ usando $(n_i, t(n_i))$?
+
+\medskip
+Mediante la regresión
+
+    
+\end{frame}
+
+\begin{frame}{Regresión}
+Así pues, el procedimiento es el siguiente:
+\begin{enumerate}
+    \item Mido $(n_i, t(n_i))$ para $n_i$ grandes con espaciado multiplicativo:
+    \[
+    n_i = n_0 \cdot c^i \quad (c>1)
+    \]
+     Ejemplo: tomando $n_0=1000$ y $c=2$, $n = 1{,}000,\; 2{,}000,\; 4{,}000,\; 8{,}000,\;\dots$
+     \item Entreno un modelo de regresión (o varios, si quieres probar varias $f(n)$ candidatas) \[
+\big(f(n_i),\; t(n_i)\big)
+\]
+    \item Calculo el coeficiente de determinación $R^2$, que debe ser cercano a 1:
+    \[
+    R^2
+    =
+    1
+    -
+    \frac{\sum_{i=1}^{k}
+    \big(t(n_i) - (a f(n_i)+b)\big)^2}
+    {\sum_{i=1}^{k}
+    \big(t(n_i) - \overline{t}\big)^2}
+    \]
+    donde $\overline{t} = \frac{1}{k}\sum_{i=1}^{k} t(n_i)$.
+    \item Comparo visualmente las gráficas $(n_i,t(n_i))$ y $(n_i, af(n_i)+b)$
+\end{enumerate}
+    
+\end{frame}
+
+
+\begin{frame}{Análisis experimental: ejemplo}
+
+Por ejemplo, vimos en la teoría que el mergesort es $t(n)\in\Theta(n\log n)$.
+
+\begin{enumerate}
+    \item Mido $(n_i, t(n_i))$ con 
+    \[
+    n_i = 1000 \cdot 2^i \quad \text{con }i=0\dots8
+    \]
+    \item Entreno dos modelos de regresión, uno asumiendo que $f(n)=n\log n$ y otro $f(n)=n^2$
+    \item Calculo los $R^2$. El $R^2$ de la hipótesis $n\log n$ debe ser menor que el del $n^2$.
+%    $$MSE_{n\log n} = 2.169e-05$$
+%    $$MSE_{n^2} = 5.003e-03$$
+\end{enumerate}
+
+%Se puede observar que la $n\log n$ tiene el menor error. Por tanto, $f(n)=n\log n$ tiene más sentido...
+
+\end{frame}
+
+
+
+\begin{frame}{Análisis experimental: ejemplo}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lccc}
+\hline
+\textbf{Modelo} & \textbf{$a$} & \textbf{$b$} & \textbf{$R^2$} \\
+\hline
+$t(n)\approx a\,n\log_2 n + b$ & 0.0007641 & 26.6423530 & \textbf{0.9990770} \\
+$t(n)\approx a\,n^2 + b$      & 0.0000001 & 253.0143430 & 0.9372390 \\
+\hline
+\end{tabular}
+\caption{Resumen de las regresiones lineales ajustadas a los tiempos experimentales de MergeSort.}
+\end{table}
+    
+\end{frame}
+
+\begin{frame}{Análisis experimental: ejemplo}
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.65\linewidth]{images/mergesort_fit_linearx.pdf}
+    \end{figure}
+\end{frame}
+
+\begin{frame}{Análisis experimental: ejemplo}
+
+Para visualizar los puntos amontonados, podemos pner el eje $x$ con escala logarítmica:
+\begin{figure}
+        \centering
+        \includegraphics[width=0.65\linewidth]{images/mergesort_fit_logx.pdf}
+    \end{figure}
+    
+\end{frame}
+
+\begin{frame}{Análisis experimental consideraciones}
+
+\begin{itemize}
+    \item En un ordenador real puede haber \textbf{ruido en las mediciones} (caché, SO, procesos en segundo plano).
+    \item \fbox{%
+    \parbox{0.9\linewidth}{%
+    Para reducir ese ruido, para cada $n_i$ es recomendable realizar \textbf{varias ejecuciones} y tomar la \textbf{mediana} o la media.%
+    }}
+    \item Es preferible usar \textbf{espaciado multiplicativo} ($n_i = n_0 c^i$) en lugar de aditivo ($n_i = n_0 + c \cdot i$). Ya que 1) se obtiene mejor cobetura (diferentes órdendes de magnitud) y 2) cada punto es \textit{relativamente comparable} al anterior ($n_{i+1}/n_i=c$ en multiplicativo, $n_{i+1}/n_i \rightarrow 1$ en el aditivo).
+    \item El tiempo medido depende de la \textbf{implementación concreta} y del \textbf{lenguaje}, no solo del algoritmo.
+    \item El análisis experimental \textbf{no prueba} cotas asintóticas, pero sí permite \textbf{descartar órdenes incorrectos} y \textbf{validar} demostraciones teóricas.
+\end{itemize}
+    
+\end{frame}

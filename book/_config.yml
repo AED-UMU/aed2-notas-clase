@@ -1,0 +1,36 @@
+title: "Algoritmos y Estructuras de Datos II — Apuntes de clase"
+author: "AED-UMU"
+logo: ""
+only_build_toc_files: true
+
+execute:
+  execute_notebooks: force
+  timeout: 180
+
+parse:
+  myst_enable_extensions:
+    - dollarmath
+    - amsmath
+    - colon_fence
+    - deflist
+    - html_image
+
+repository:
+  url: https://github.com/AED-UMU/aed2-notas-clase
+  branch: main
+  path_to_book: book
+
+html:
+  use_repository_button: true
+  use_issues_button: true
+  use_edit_page_button: true
+
+sphinx:
+  config:
+    # xeus-cpp registers kernels named xcpp17/xcpp20/xcpp23/... depending on
+    # the C++ standard; map any of them to the xcpp20 kernelspec we install
+    # via environment-cpp.yml so notebooks stay portable.
+    nb_kernel_rgx_aliases:
+      "xcpp2.*": "xcpp20"
+      "xc.*": "xcpp20"
+    suppress_warnings: ["etoc.toctree"]
