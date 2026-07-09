@@ -2,9 +2,8 @@
 
 Estos apuntes desarrollan, en forma de texto, el contenido de las clases de
 **Algoritmos y Estructuras de Datos II**. Están construidos a partir de las
-diapositivas del curso (disponibles como fuente LaTeX en
-[`tex-slides/`](https://github.com/AED-UMU/aed2-notas-clase/tree/main/tex-slides)),
-pero **no son un simple volcado de las diapositivas**: cada idea se explica
+diapositivas del curso
+ y **no son un simple volcado de las diapositivas**: cada idea se explica
 con más detalle, se motiva antes de formalizarla y se acompaña de
 demostraciones completas y de código ejecutable.
 
@@ -40,8 +39,3 @@ el sitio:
   únicamente para generar gráficas y para medir tiempos de ejecución
   reales (compilando y ejecutando los mismos programas en C++ desde
   Python con `subprocess`).
-
-Si quieres modificar estas notas, ejecutarlas localmente o entender cómo
-se despliegan automáticamente a GitHub Pages, consulta el
-[`README.md`](https://github.com/AED-UMU/aed2-notas-clase#readme) del
-repositorio.
