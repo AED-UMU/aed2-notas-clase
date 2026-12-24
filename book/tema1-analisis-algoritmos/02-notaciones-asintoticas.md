@@ -286,11 +286,12 @@ alguna relación adicional entre $n$, $m$ y $r$.
 ## Notaciones condicionales
 
 A veces interesa estudiar el tiempo de un algoritmo únicamente para
-ciertos tamaños de entrada, no para todos: por ejemplo, la búsqueda
-binaria tiene un comportamiento particularmente limpio cuando
-$n=2^k$ para algún entero $k\geq0$. Para expresar esto formalmente se
-introduce el **orden condicionado** $O(f\mid P)$, dado un predicado $P$
-sobre $n$:
+ciertos tamaños de entrada, no para todos, porque para esos tamaños los
+cálculos se simplifican mucho: un bucle que duplica su índice en cada
+iteración es especialmente fácil de contar cuando $n=2^k$, y uno que
+avanza de cinco en cinco, cuando $n$ es múltiplo de 5. Para expresar esto
+formalmente se introduce el **orden condicionado** $O(f\mid P)$, dado un
+predicado $P$ sobre $n$:
 
 $$
 O(f \mid P) = \left\{\, t \;\middle|\; \exists d,\, \exists n_{0},\, \forall n \ge n_{0} : P(n) \Rightarrow t(n) \le d \cdot f(n) \right\},
@@ -298,12 +299,11 @@ $$
 
 y de manera análoga se definen $\Omega(f\mid P)$ y $\Theta(f\mid P)$: la
 cota solo se exige para los $n$ que cumplen el predicado $P$, y es
-irrelevante lo que ocurra para los que no lo cumplen. Con esta notación,
-decir que la búsqueda binaria es $O(\log n \mid n=2^k \text{ para algún } k\geq0)$
-expresa con precisión que la garantía solo se hace sobre las entradas de
-tamaño potencia de 2.
+irrelevante lo que ocurra para los que no lo cumplen. Por ejemplo, decir
+que un algoritmo es $\Theta(\log n \mid n=2^k)$ expresa con precisión que
+la garantía solo se hace sobre las entradas cuyo tamaño es potencia de 2.
 
-Veamos un ejemplo concreto y ejecutable:
+Veamos un primer ejemplo concreto y ejecutable:
 
 ```{code-cell}
 #include <iostream>
@@ -317,13 +317,15 @@ void ejemplo_simple(int n) {
     cout << "n = " << n << " -> iteraciones = " << cont << endl;
 }
 
-int main() {
+int main_doble() {
     for (int k = 0; k <= 6; ++k) {
         int n = 1 << k;   // n = 2^k
         ejemplo_simple(n);
     }
     return 0;
 }
+
+main_doble();
 ```
 
 En `ejemplo_simple`, la variable `i` se duplica en cada iteración
@@ -334,3 +336,112 @@ bajo esa condición, el algoritmo es
 $\Theta(\log n \mid n=2^k \text{ para algún } k\geq0)$: la salida del
 programa confirma que el número de iteraciones crece efectivamente como
 $\log_2 n + 1$ para cada potencia de dos.
+
+El segundo ejemplo avanza de cinco en cinco. Si suponemos que $n=5k$, los
+cálculos vuelven a simplificarse:
+
+```{code-cell}
+void ejemplo_cinco(int n) {
+    int cont = 0;
+    for (int i = 1; i <= n; i += 5) {
+        ++cont;
+    }
+    cout << "n = " << n << " -> iteraciones = " << cont << endl;
+}
+
+int main_cinco() {
+    for (int k = 1; k <= 6; ++k) {
+        ejemplo_cinco(5 * k);   // n = 5k
+    }
+    return 0;
+}
+
+main_cinco();
+```
+
+Con $n=5k$, la variable `i` toma los valores $1, 6, 11, \dots, n-4$: son
+exactamente $k=n/5$ iteraciones. El bucle termina de forma normal, así que
+su cabecera se evalúa una vez más que su cuerpo. Llamando $c_k$ al coste
+de la línea $k$ de la celda (la línea 6 solo imprime el resultado del
+ejemplo y no la contamos):
+
+| Línea | Coste | Veces |
+|:-----:|:-----:|:-----:|
+| 2 | $c_2$ | $1$ |
+| 3 | $c_3$ | $\frac{n}{5}+1$ |
+| 4 | $c_4$ | $\frac{n}{5}$ |
+
+y por tanto $t(n) = \frac{c_3+c_4}{5}\,n + (c_2+c_3)$, es decir, el
+algoritmo es $\Theta(n\mid n=5k)$. (Para un $n$ cualquiera el número de
+iteraciones sería $\lceil n/5\rceil$, y la cuenta exacta se complica
+ligeramente, aunque, como enseguida veremos, el orden no cambia.)
+
+### ¿Se puede quitar la condición?
+
+Un orden condicionado es una afirmación más débil que uno sin condición:
+no dice nada sobre los tamaños que no cumplen el predicado. Lo natural es
+preguntarse si el resultado obtenido para $n=2^k$ (o para $n=5k$) se
+extiende a todos los $n$. La intuición dice que sí: si $n$ no es potencia
+de 2, está entre dos potencias consecutivas, $2^k < n < 2^{k+1}$, y si el
+tiempo no decrece al aumentar $n$, $t(n)$ queda atrapado entre
+$t(2^k)$ y $t(2^{k+1})$. Para que esas dos cotas tengan el mismo orden
+hace falta además que $f$ no "dé saltos" al multiplicar su argumento por
+una constante. Esto es justo lo que formaliza el siguiente teorema.
+
+```{admonition} Definición: función de crecimiento suave
+:class: note
+Una función $f$ es de **crecimiento suave** si es eventualmente no
+decreciente y, para un entero $b\geq2$, $f(bn)\in\Theta(f(n))$.
+```
+
+```{admonition} Teorema de eliminación de la condición
+:class: note
+Sean $t(n)$ y $f(n)$ funciones eventualmente positivas y sea $b\geq 2$
+una constante entera. Si:
+
+- $t(n)$ es eventualmente no decreciente, y
+- $f(n)$ es de crecimiento suave (eventualmente no decreciente y
+  $f(bn)\in\Theta(f(n))$),
+
+entonces
+
+$$
+t(n)\in\Theta(f(n)\mid n=b^k) \;\Rightarrow\; t(n)\in\Theta(f(n)),
+\qquad
+t(n)\in\Theta(f(n)\mid n=b\cdot k) \;\Rightarrow\; t(n)\in\Theta(f(n)).
+$$
+
+El resultado también es válido para $O$ y $\Omega$.
+```
+
+```{admonition} En este curso: solo hay que comprobar $f$
+:class: important
+En esta asignatura, el tiempo de ejecución $t(n)$ será **siempre**
+eventualmente no decreciente. Es lo lógico: cuanto mayor es la entrada,
+más tarda el algoritmo (o, como mínimo, no tarda menos). Por tanto, la
+primera hipótesis del teorema la daremos siempre por cierta, y **lo único
+que hay que comprobar es que $f(n)$ sea de crecimiento suave**.
+```
+
+Aplicándolo a los dos ejemplos anteriores:
+
+- $\Theta(\log n\mid n=2^k)\Rightarrow\Theta(\log n)$, ya que $\log n$ es
+  no decreciente y $\log(2n)=\log 2+\log n\in\Theta(\log n)$.
+- $\Theta(n\mid n=5k)\Rightarrow\Theta(n)$, ya que $n$ es no decreciente y
+  $5n\in\Theta(n)$.
+
+Casi todas las funciones que aparecen en esta asignatura son de
+crecimiento suave: $\log n$, $n$, $n\log n$, $n^2$ y, en general,
+$n^c\log^d n$. Las exponenciales, en cambio, no lo son: con $f(n)=2^n$,
+$f(2n)=4^n=2^n\cdot 2^n$, y el cociente $f(2n)/f(n)=2^n$ no está acotado
+por ninguna constante. Por eso, antes de aplicar el teorema, hay que
+comprobar siempre que la función $f$ del orden obtenido es de
+crecimiento suave.
+
+En la práctica, este teorema es el que nos permite trabajar con
+comodidad: suponemos que $n$ tiene la forma que simplifica los cálculos,
+obtenemos el orden condicionado y, si $f$ es de crecimiento suave,
+eliminamos la condición. Lo usaremos constantemente en el capítulo de
+[ecuaciones de recurrencia](03-ecuaciones-recurrencia.md), donde las
+divisiones del tamaño del problema hacen que la suposición $n=b^k$ sea
+casi obligada.

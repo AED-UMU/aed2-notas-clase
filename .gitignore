@@ -224,3 +224,6 @@ book/_build/
 *.o
 a.out
 
+
+# Material de contexto (ejercicios/soluciones): nunca se publica
+*.zip

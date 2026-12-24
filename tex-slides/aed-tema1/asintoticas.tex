@@ -351,7 +351,7 @@ Se puede demostrar que $t(|V|,|E|)\in\Theta(|V| + |E|).$
 
 \end{block}    
 \item Se pueden dar definiciones análogas para $\Omega(f | P)$ y $\Theta(f | P)$.
-\item Ejemplo: Algoritmo de búsqueda binaria: $O(\log n | n=2^k\text{ para un }k\geq0)$.
+%\item Ejemplo: Algoritmo de búsqueda binaria: $O(\log n | n=2^k\text{ para un }k\geq0)$.
 \end{itemize}
 \end{frame}
 
@@ -367,4 +367,57 @@ void ejemplo_simple(int n) {
 \end{minted}
 
 Este algoritmo es $\Theta(\log n|n=2^k).$
+\end{frame}
+
+
+\begin{frame}[fragile]{Notaciones condicionales}
+Si suponemos que $n=5k$, los cálculos se simplifican:
+\begin{minted}[linenos,fontsize=\small]{c++}
+void ejemplo_simple(int n) {
+    int cont = 0;
+    for (int i = 1; i <= n; i += 5) {
+        ++cont;
+    }
+}
+\end{minted}
+
+Este algoritmo es $\Theta(n\mid n=5k)$.
+\end{frame}
+
+
+\begin{frame}{¿Se puede quitar la condición?}
+\small
+
+\begin{block}{Teorema de eliminación de la condición}
+Sean $t(n)$ y $f(n)$ funciones eventualmente positivas
+y sea $b\geq 2$ una constante entera. Si:
+
+\begin{itemize}
+    \item $t(n)$ es eventualmente no decreciente.
+    \item $f(n)$ es de crecimiento suave, es decir,
+    es eventualmente no decreciente y
+    $f(bn)\in\Theta(f(n))$.
+\end{itemize}
+
+Entonces:
+\[
+t(n)\in\Theta(f(n)\mid n=b^k)
+\;\Rightarrow\; t(n)\in\Theta(f(n)).
+\]
+\[
+t(n)\in\Theta(f(n)\mid n=b\cdot k)
+\;\Rightarrow\; t(n)\in\Theta(f(n)).
+\]
+
+El resultado también es válido para $O$ y $\Omega$.
+\end{block}
+
+\textbf{Ejemplos:}
+\begin{itemize}
+    \item $\Theta(\log n\mid n=2^k)\Rightarrow\Theta(\log n)$,
+    ya que $\log(2n)\in\Theta(\log n)$.
+    \item $\Theta(n\mid n=5k)\Rightarrow\Theta(n)$,
+    ya que $5n\in\Theta(n)$.
+\end{itemize}
+
 \end{frame}

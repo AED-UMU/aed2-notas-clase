@@ -18,8 +18,9 @@ instrucciones se reduce a resolver sumatorios. Pero es muy habitual que un
 algoritmo se apoye en procedimientos auxiliares, haga llamadas recursivas
 o reduzca progresivamente el tamaño del problema. En esos casos, el
 tiempo $t(n)$ no se puede escribir directamente como una suma cerrada:
-se expresa de forma natural en función de $t(n-1)$, $t(n-2)$, $t(n/2)$,
-etc., es decir, mediante una **ecuación de recurrencia**.
+se expresa de forma natural en función de $t(n-1)$, $t(n-2)$,
+$t(\lceil n/2\rceil)$, etc., es decir, mediante una **ecuación de
+recurrencia**.
 
 Veámoslo con un ejemplo sencillo: un algoritmo que imprime todas las
 secuencias binarias de longitud $n$.
@@ -261,11 +262,15 @@ $$
 t(n) \approx \Theta\!\left(n^{\log_b a}\right) + \sum_{j=0}^{\log_b n-1} a^j\, f\!\left(\frac{n}{b^j}\right).
 $$
 
-**Ejemplo (mergesort).** Para `mergesort`, cada llamada divide el
-problema en dos mitades ($a=2$, $b=2$) y hace un trabajo de mezcla lineal,
-$f(n)=C_1n+C_2$. Aplicando la fórmula anterior se obtiene
-$t(n)\in\Theta(n\log n)$ (lo comprobaremos con más precisión enseguida
-mediante el teorema maestro).
+**Ejemplo (mergesort).** Para `mergesort`, asumiendo $n=2^k$, cada
+llamada divide el problema en dos mitades exactas ($a=2$, $b=2$) y hace un
+trabajo de mezcla lineal, $f(n)=C_1n+C_2$. Aplicando la fórmula anterior
+se obtiene $t(n)\in\Theta(n\log n\mid n=2^k)$ (lo comprobaremos con más
+precisión enseguida mediante el teorema maestro). Fíjate en la condición:
+la recurrencia $t(n)=2t(n/2)+f(n)$ solo describe el mergesort cuando las
+dos mitades son iguales, y eso solo ocurre en todos los niveles de la
+recursión si $n$ es potencia de 2. Más adelante veremos cómo quitar esa
+condición.
 
 ## Teorema maestro
 
@@ -292,44 +297,64 @@ igual, de ahí el factor $\log n$ extra), y el caso 3 es "si $f(n)$ puede
 más que la recursión" (domina el trabajo adicional, típicamente el de la
 raíz).
 
-**Ejemplo (mergesort).** Retomando `mergesort`: $a=2=b$, $f(n)=C_1n+C_2$.
-Como $f(n)\in\Theta(n)=\Theta(n^1)$, tenemos $c=1$; y
-$\log_b a = \log_2 2 = 1$. Como $c=\log_b a$, estamos en el caso 2, así
-que $t(n)\in\Theta(n\log n)$ — el resultado que ya habíamos anticipado con
-el árbol de recurrencias, ahora confirmado formalmente.
+**Ejemplo (mergesort).** Retomando `mergesort` (asumiendo $n=2^k$):
+$a=2=b$, $f(n)=C_1n+C_2$. Como $f(n)\in\Theta(n)=\Theta(n^1)$, tenemos
+$c=1$; y $\log_b a = \log_2 2 = 1$. Como $c=\log_b a$, estamos en el
+caso 2, así que $t(n)\in\Theta(n\log n\mid n=2^k)$ — el resultado que ya
+habíamos anticipado con el árbol de recurrencias, ahora confirmado
+formalmente.
 
-## Teorema de la $b$-armónica
+## Suelos y techos
 
 Hay un problema técnico con todo lo anterior: la expresión
 $t(n)=at(n/b)+f(n)$ solo tiene sentido literal cuando $n$ es potencia de
 $b$, porque en otro caso $n/b$ no es un entero y $t(n/b)$ no está bien
 definido (¿cuántos elementos tiene "la mitad" de un array de 7
-elementos?). En la práctica, lo que se encuentra siempre es una versión
-con suelos o techos, como $t(n)=a\,t(\lfloor n/b\rfloor)+f(n)$, o con
-techo, o incluso, como en el mergesort real,
-$t(n)=t(\lceil n/2\rceil)+t(\lfloor n/2\rfloor)+f(n)$, donde las dos
-mitades pueden tener tamaños ligeramente distintos si $n$ es impar.
+elementos?). En la práctica, como los tamaños son enteros, las
+recurrencias aparecen con suelos y techos:
 
-Intuitivamente, $\lfloor n/b\rfloor \approx n/b \approx \lceil n/b\rceil$,
-así que cabría esperar que $t(\lfloor n/b\rfloor)\approx t(n/b)\approx
-t(\lceil n/b\rceil)$ y que el resultado obtenido para potencias de $b$ se
-extendiera sin más a todo $n$. Esto es cierto, pero requiere una
-justificación formal, que proporciona el siguiente teorema.
+$$
+t(n) = a\,t\!\left(\left\lfloor \frac{n}{b} \right\rfloor\right) + f(n),
+\qquad
+t(n) = t\!\left(\left\lceil \frac{n}{2} \right\rceil\right) + t\!\left(\left\lfloor \frac{n}{2} \right\rfloor\right) + f(n),
+$$
 
-```{admonition} Teorema de la $b$-armónica
-:class: note
-Sea $b\geq2$ un entero y $f$ una función eventualmente no decreciente tal
-que $f(bn)\in O(f(n))$ (se dice que $f$ es **$b$-armónica**). Sea $t$ una
-función eventualmente no decreciente tal que
-$t(n)\in\Theta\!\left(f(n) \mid n \text{ es potencia de } b\right)$.
-Entonces $t(n)\in\Theta(f(n))$ para todo $n$.
+la segunda de las cuales aparece, por ejemplo, en el mergesort real,
+donde las dos mitades pueden tener tamaños ligeramente distintos si $n$
+es impar.
+
+La herramienta para tratar con ellas ya la conocemos: el
+[teorema de eliminación de la condición](02-notaciones-asintoticas.md)
+del capítulo de notaciones asintóticas.
+
+```{admonition} Eliminación de suelos y techos
+:class: tip
+En este curso, el tiempo de ejecución $t(n)$ es siempre eventualmente no
+decreciente (a más $n$, más tarda el algoritmo). Por tanto, podemos
+suponer que $n$ es potencia de $b$ para simplificar los cálculos, y
+eliminar después la condición mediante el **teorema de eliminación de la
+condición**: lo único que hay que comprobar es que la función de
+complejidad obtenida sea de crecimiento suave.
 ```
 
-Es decir: si sabemos que $t$ tiene orden exacto $f$ sobre las potencias de
-$b$, y tanto $t$ como $f$ se comportan "razonablemente" (no decrecen, y
-$f$ no da saltos bruscos al multiplicar su argumento por $b$), entonces
-ese mismo orden exacto se extiende a *todos* los valores de $n$, no solo a
-las potencias de $b$.
+Bajo la suposición $n=b^k$, todos los suelos y techos desaparecen, porque
+todas las divisiones son exactas en todos los niveles de la recursión, y
+las ecuaciones anteriores se simplifican a
+
+$$
+t(n) = a\,t\!\left(\frac{n}{b}\right) + f(n),
+\qquad
+t(n) = 2\,t\!\left(\frac{n}{2}\right) + f(n),
+$$
+
+que ya sabemos resolver con el árbol de recurrencias o con el teorema
+maestro. El procedimiento completo tiene, por tanto, tres pasos:
+
+1. Escribir la recurrencia para **cualquier** $n$, con sus suelos y
+   techos.
+2. Suponer $n=b^k$, simplificarla y resolverla, obteniendo un orden
+   condicionado $\Theta(f(n)\mid n=b^k)$.
+3. Comprobar que $f$ es de crecimiento suave y eliminar la condición.
 
 **Ejemplo (mergesort, versión real).** El siguiente código es exactamente
 el mergesort de las diapositivas, funcionando sobre un array de tamaño
@@ -379,30 +404,26 @@ int main_demo3() {
 main_demo3();
 ```
 
-Como el array puede tener tamaño impar, la división en `mid` produce dos
-mitades de tamaños $\lceil n/2\rceil$ y $\lfloor n/2\rfloor$, no
-necesariamente iguales:
-$t(n) = t(\lfloor n/2\rfloor) + t(\lceil n/2\rceil) + C_1n+C_2$. Si $n$ es
-potencia de 2, esta ecuación coincide con $t(n)=2t(n/2)+C_1n+C_2$, y el
-teorema maestro nos da $t(n)\in\Theta(n\log n)$, pero *condicionado* a que
-$n$ sea potencia de 2. Para eliminar esa condición usamos el teorema de la
-$b$-armónica, comprobando sus tres hipótesis con $b=2$ y $f(n)=n\log n$:
+Sigamos los tres pasos.
 
-1. $t(n)$ es eventualmente no decreciente: procesar más elementos nunca
-   requiere menos trabajo (esto se puede demostrar formalmente por
-   inducción fuerte, pero en esta asignatura se puede asumir siempre
-   cierto para algoritmos "razonables").
-2. $f(n)=n\log n$ es (eventualmente) no decreciente: evidente, ya que
-   tanto $n$ como $\log n$ son crecientes para $n\geq1$.
-3. $f(n)=n\log n$ es 2-armónica: $f(2n) = 2n\log(2n) = 2n\log 2 + 2n\log n
-   \in \Theta(n\log n) = \Theta(f(n))$, luego en particular
-   $f(2n)\in O(f(n))$.
+1. **Recurrencia para cualquier $n$.** Si el tamaño es impar, las dos
+   mitades no son iguales: la división en `mid` produce mitades de
+   tamaños $\lceil n/2\rceil$ y $\lfloor n/2\rfloor$, así que
+   $$t(n) = t(\lfloor n/2\rfloor) + t(\lceil n/2\rceil) + C_1n+C_2.$$
+2. **Suponemos $n=2^k$.** Entonces
+   $\lfloor n/2\rfloor = n/2 = \lceil n/2\rceil$ en todos los niveles, la
+   ecuación se reduce a $t(n)=2t(n/2)+C_1n+C_2$, y el teorema maestro nos
+   da $t(n)\in\Theta(n\log n\mid n=2^k)$.
+3. **Eliminamos la condición.** Solo hay que comprobar que $n\log n$ es
+   de crecimiento suave: es creciente para $n\geq1$, y
+   $f(2n) = 2n\log(2n) = 2n\log 2 + 2n\log n \in \Theta(n\log n)$.
+   Aplicando el teorema de eliminación de la condición,
+   $$t(n)\in\Theta(n\log n\mid n=2^k) \;\Rightarrow\; t(n)\in\Theta(n\log n).$$
 
-Como se cumplen las tres condiciones, el teorema de la $b$-armónica nos
-permite concluir que $t(n)\in\Theta(n\log n)$ para **todo** $n$, no solo
-para las potencias de 2 — lo que confirma, entre otras cosas, que la
-ejecución de arriba sobre un array de 7 elementos no es un caso especial
-ni problemático: el análisis asintótico cubre también estos tamaños.
+Por tanto, el resultado es válido para **cualquier tamaño $n$**, no solo
+para potencias de 2. Esto confirma, entre otras cosas, que la ejecución de
+arriba sobre un array de 7 elementos no es un caso especial ni
+problemático: el análisis asintótico cubre también estos tamaños.
 
 ## Recurrencias tipo Fibonacci
 
@@ -445,8 +466,8 @@ Para $n$ suficientemente grande (concretamente $n\geq k$),
 $$t(n) = t(n-1)+t(n-2)+\dots+t(n-k)+C \geq k\cdot t(n-k) + C,$$
 
 ya que cada uno de los $k$ sumandos $t(n-i)$ es al menos tan grande como
-el menor de ellos, y en particular podemos acotarlos todos por $t(n-k)$
-si asumimos (razonablemente) que $t$ es no decreciente. Consideremos ahora
+el menor de ellos, y en particular podemos acotarlos todos por $t(n-k)$,
+ya que en este curso $t$ es siempre no decreciente. Consideremos ahora
 la función auxiliar
 
 $$
@@ -564,13 +585,13 @@ la recurrencia se simplifica a $t(n)=3t(n/3)+\Theta(1)$: aplicando el
 teorema maestro con $a=3$, $b=3$, y $f(n)\in\Theta(1)=\Theta(n^0)$
 (es decir, $c=0$), tenemos $\log_b a = \log_3 3 = 1 > 0 = c$, así que
 estamos en el caso 1 y $t(n)\in\Theta\!\left(n^{\log_3 3}\right) =
-\Theta(n)$, condicionado a que $n$ sea potencia de 3.
+\Theta(n)$, condicionado a que $n$ sea potencia de 3: $t(n)\in\Theta(n\mid
+n=3^k)$.
 
-¿Se puede eliminar esa condición? Sí, mediante el teorema de la
-$3$-armónica: $f(n)=n$ es no decreciente y 3-armónica
-($f(3n)=3n=3f(n)\in O(f(n))$), y $t(n)$ es (razonablemente) no
-decreciente, así que $t(n)\in\Theta(n)$ para todo $n$, no solo para
-potencias de 3.
+¿Se puede eliminar esa condición? Sí, mediante el teorema de eliminación
+de la condición con $b=3$: $f(n)=n$ es de crecimiento suave (es no
+decreciente y $f(3n)=3n\in\Theta(f(n))$), así que $t(n)\in\Theta(n)$
+para todo $n$, no solo para potencias de 3.
 
 Por último, ¿mejora esto a una versión iterativa que simplemente recorre
 el array contando los unos, y que evidentemente es también $\Theta(n)$?
@@ -678,18 +699,19 @@ main_demo7();
 Asumamos primero $n=2^k$. La recurrencia $s(n)=7s(n/2)+f(n)$ con
 $f(n)\in\Theta(n^2)$ encaja directamente en el teorema maestro con $a=7$,
 $b=2$, $c=2$. Como $\log_2 7 \approx 2.807 > 2 = c$, estamos en el caso 1,
-así que $s(n)\in\Theta\!\left(n^{\log_2 7}\right)$, condicionado a que $n$
-sea potencia de 2. Los números impresos por el programa lo confirman: la
+así que $s(n)\in\Theta\!\left(n^{\log_2 7}\mid n=2^k\right)$. Los números impresos por el programa lo confirman: la
 columna `s(n)/n^log2(7)` se estabiliza en torno a una constante a medida
 que $n$ crece (en vez de crecer o decrecer sin límite), justo lo que
 predice pertenecer a $\Theta(n^{\log_2 7})$; en cambio `s(n)/n^3` decrece
 hacia 0, mostrando que $s(n)$ crece más despacio que $n^3$.
 
-¿Se puede eliminar la condición $n=2^k$? Sí, de nuevo por el teorema de la
-$2$-armónica: $f(n)=n^{\log_2 7}$ es no decreciente, y es 2-armónica
-porque $f(2n) = (2n)^{\log_2 7} = 2^{\log_2 7} n^{\log_2 7} = 7\,
-n^{\log_2 7} \in \Theta(f(n))$ (en particular, $O(f(n))$); asumiendo que
-$s(n)$ es también no decreciente, concluimos $s(n)\in\Theta\!\left(n^{\log_2 7}\right)$ para todo $n$.
+Pero lo que nos interesa es el orden de $s(n)$ para **todo** $n$, no el
+condicionado. ¿Se puede eliminar la condición $n=2^k$? Sí, de nuevo por el
+teorema de eliminación de la condición: la función
+$n^{\log_2 7}$ es no decreciente y de crecimiento suave, porque
+$(2n)^{\log_2 7} = 2^{\log_2 7} n^{\log_2 7} = 7\, n^{\log_2 7} \in
+\Theta(n^{\log_2 7})$. Concluimos que
+$s(n)\in\Theta\!\left(n^{\log_2 7}\right)$ para todo $n$.
 
 De aquí se sigue que la $O$ del algoritmo de Strassen (que $s(n)$ acota
 superiormente) es $O\!\left(n^{\log_2 7}\right)\approx O(n^{2.807})$. Y

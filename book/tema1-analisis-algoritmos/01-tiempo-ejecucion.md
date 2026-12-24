@@ -88,26 +88,51 @@ int main_demo1() {
 main_demo1();
 ```
 
-Para analizar el tiempo de este código en el modelo RAM identificamos
-cada instrucción simple y contamos cuántas veces se ejecuta en función de
-$n$. La instrucción del bucle `for` más externo (inicializar y comparar
-`i`) se ejecuta un número de veces proporcional a $n$; el bucle sobre `k`,
-anidado dentro, se ejecuta proporcionalmente a $n^2$ veces en total; y la
-línea `C[i][j] += A[i][k] * B[k][j]`, la más interna, se ejecuta
-proporcionalmente a $n^3$ veces, ya que hay tres bucles anidados cada uno
-de longitud $n$. Si a cada tipo de instrucción le asignamos un coste
-constante $c_1, c_2, c_3, c_4$ (uno por cada línea relevante del código),
-el tiempo total resulta
+Para analizar el tiempo de este código en el modelo RAM nos centramos en
+el triple bucle, líneas 11 a 14 de la celda. Llamamos $c_k$ al coste
+constante de la línea $k$ y contamos **exactamente** cuántas veces se
+ejecuta cada una en función de $n$. (El resto de la celda solo prepara un
+ejemplo e imprime el resultado; no forma parte del algoritmo.)
 
-$$t(n) = c_1 n + c_2 n^2 + (c_3 + c_4) n^3.$$
+La clave está en las cabeceras de los bucles. La comprobación `i < n` se
+evalúa con `i` valiendo $0, 1, \dots, n-1$ (y entonces se entra en el
+cuerpo) y una vez más con `i` valiendo $n$, que es la comprobación que
+falla y hace salir del bucle. Es decir:
 
-Si seguimos la estructura anidada del propio código, esta misma expresión
-se puede reescribir de forma equivalente como
+```{admonition} Regla: la cabecera de un bucle se evalúa una vez más que su cuerpo
+:class: tip
+Si un bucle hace $m$ iteraciones y termina de forma normal (porque su
+condición se hace falsa), su cabecera se evalúa $m+1$ veces: una por cada
+iteración más la comprobación final que provoca la salida.
+```
 
-$$t(n) = n\bigl(c_1 + n(c_2 + n(c_3+c_4))\bigr),$$
+Aplicando la regla nivel a nivel: la cabecera del bucle de la línea 11
+se evalúa $n+1$ veces; el bucle de la línea 12 se ejecuta entero $n$ veces
+(una por cada `i`), y cada vez su cabecera se evalúa $n+1$ veces; el de la
+línea 13 se ejecuta entero $n^2$ veces, y así sucesivamente:
 
-que es simplemente la forma de "sacar factor común" de la expresión
-polinómica anterior, y refleja el anidamiento de los tres bucles `for`.
+| Línea | Coste | Veces |
+|:-----:|:-----:|:-----:|
+| 11 | $c_{11}$ | $n+1$ |
+| 12 | $c_{12}$ | $n(n+1)$ |
+| 13 | $c_{13}$ | $n^2(n+1)$ |
+| 14 | $c_{14}$ | $n^3$ |
+
+Sumando coste $\times$ número de veces,
+
+$$t(n) = c_{11}(n+1) + c_{12}\,n(n+1) + c_{13}\,n^2(n+1) + c_{14}\,n^3,$$
+
+y agrupando por potencias de $n$,
+
+$$t(n) = (c_{13}+c_{14})\,n^3 + (c_{12}+c_{13})\,n^2 + (c_{11}+c_{12})\,n + c_{11}.$$
+
+El tiempo es, por tanto, un polinomio de la forma $t(n)=an^3+bn^2+cn+d$,
+y el término que domina cuando $n$ crece es el de $n^3$. Fíjate en que la
+comprobación final de cada bucle solo añade términos de grado menor: si
+la hubiéramos olvidado y hubiéramos contado $n$, $n^2$ y $n^3$ veces,
+habríamos llegado al mismo término dominante. Aun así, conviene contar
+bien desde el principio, porque es la única forma de obtener la
+expresión exacta del tiempo.
 
 Este ejemplo ilustra dos ideas importantes. La primera es que el tiempo
 depende del **tamaño de entrada**, y que ese tamaño depende del problema
@@ -176,31 +201,42 @@ que acotan el tiempo entre los dos extremos posibles:
   algoritmo con la entrada de tamaño $n$ que más tiempo requiere.
 
 En la búsqueda con centinela, el caso mejor ocurre cuando `x` está en la
-posición 0 de `A`: el bucle `while` no llega a ejecutarse ni una sola vez.
-Contando instrucciones, la comparación e incremento del bucle cuestan
-$c_3$ y $c_4$ respectivamente, y en el caso mejor tenemos
+posición 0 de `A`: el cuerpo del bucle `while` no llega a ejecutarse ni
+una sola vez. Llamando $c_k$ al coste de la línea $k$ de la celda
+(la función ocupa las líneas 5 a 13), en el caso mejor:
 
-- Coste $c_1$ (declarar `n`), número de veces: $1$.
-- Coste $c_2$ (colocar el centinela), número de veces: $1$.
-- Coste $c_3$ (comprobar la condición del `while`), número de veces: $1$.
-- Coste $c_4$ (incrementar `i`), número de veces: $0$.
+| Línea | Coste | Veces |
+|:-----:|:-----:|:-----:|
+| 6 | $c_6$ | $1$ |
+| 7 | $c_7$ | $1$ |
+| 8 | $c_8$ | $1$ |
+| 9 | $c_9$ | $1$ |
+| 10 | $c_{10}$ | $0$ |
+| 12 | $c_{12}$ | $1$ |
 
-de modo que $t_m(n) = c_1 + c_2 + c_3 = a$, una constante que no depende
-de $n$: el caso mejor tarda lo mismo sea cual sea el tamaño del array.
+de modo que $t_m(n) = c_6 + c_7 + c_8 + c_9 + c_{12} = a$, una constante que
+no depende de $n$: el caso mejor tarda lo mismo sea cual sea el tamaño
+del array.
 
 El caso peor ocurre cuando `x` no está en `A` (y por tanto solo se
 encuentra en el centinela que acabamos de colocar en la posición $n$):
-el bucle recorre todas las posiciones hasta llegar a ella.
+el cuerpo del bucle se ejecuta $n$ veces, una por cada posición
+recorrida antes de llegar al centinela, y la condición, una vez más:
 
-- Coste $c_1$, número de veces: $1$.
-- Coste $c_2$, número de veces: $1$.
-- Coste $c_3$, número de veces: $n+1$ (se comprueba la condición una vez
-  por cada posición recorrida, incluida la del centinela).
-- Coste $c_4$, número de veces: $n$ (se incrementa `i` una vez por cada
-  posición recorrida excepto la última).
+| Línea | Coste | Veces |
+|:-----:|:-----:|:-----:|
+| 6 | $c_6$ | $1$ |
+| 7 | $c_7$ | $1$ |
+| 8 | $c_8$ | $1$ |
+| 9 | $c_9$ | $n+1$ |
+| 10 | $c_{10}$ | $n$ |
+| 12 | $c_{12}$ | $1$ |
 
-de modo que $t_M(n) = c_1 + c_2 + c_3(n+1) + c_4 n = a + bn$, que ahora sí
-crece linealmente con $n$.
+de modo que
+
+$$t_M(n) = c_6 + c_7 + c_8 + c_9(n+1) + c_{10}\,n + c_{12} = (c_9+c_{10})\,n + (c_6+c_7+c_8+c_9+c_{12}) = bn + a',$$
+
+que ahora sí crece linealmente con $n$.
 
 ```{admonition} OJO: no confundir "caso mejor" con "$n$ pequeño"
 :class: warning
@@ -277,11 +313,12 @@ $$
 es decir, la mitad del array. Si $x$ está en el array, el tiempo promedio
 condicionado a ese suceso es entonces
 
-$$t_{p,\, x \text{ en array}}(n) = c_1 + c_2 + c_3\left(\frac{n-1}{2}+1\right) + c_4\left(\frac{n-1}{2}\right),$$
+$$t_{p,\, x \text{ en array}}(n) = c_6 + c_7 + c_8 + c_9\left(\frac{n-1}{2}+1\right) + c_{10}\left(\frac{n-1}{2}\right) + c_{12},$$
 
-simplemente sustituyendo, en las fórmulas de conteo que ya obtuvimos antes,
+simplemente sustituyendo, en las tablas de conteo que ya obtuvimos antes,
 la posición donde se detiene el bucle por su valor esperado
-$\frac{n-1}{2}$. Si $x$ no está en el array, ya sabemos que el
+$\frac{n-1}{2}$: si `x` está en la posición $i$, el cuerpo del `while` se
+ejecuta $i$ veces y su condición $i+1$. Si $x$ no está en el array, ya sabemos que el
 comportamiento es exactamente el del caso peor. Combinando ambos casos
 según la probabilidad $p$ de que $x$ esté realmente en el array,
 
@@ -313,15 +350,39 @@ sistemático. Dado un algoritmo, los pasos recomendados son:
 5. Agrupar constantes y simplificar esa expresión.
 
 Para el paso 4, el modelo RAM nos dice que cada instrucción o línea con
-tiempo de ejecución constante aporta una constante $c_i$ al total (una
-constante distinta para cada tipo de instrucción). Si el algoritmo llama a
-funciones auxiliares, conviene calcular primero el tiempo de las que no
-llaman a ninguna otra, e ir sustituyendo ese tiempo en el conteo de las
-que sí llaman a ellas. Y, sobre todo, los bucles `for` se cuentan de forma
-natural expresándolos como un sumatorio, con los límites del sumatorio
-iguales a los límites del bucle. Las siguientes identidades, que
-usaremos constantemente, permiten resolver esos sumatorios en forma
-cerrada:
+tiempo de ejecución constante aporta una constante al total (una
+constante distinta para cada línea). En estos apuntes las celdas de
+código tienen las líneas numeradas, y llamamos $c_k$ al coste de la
+línea $k$. La forma más ordenada de hacerlo es
+construir, como en el producto de matrices, una **tabla con tres
+columnas**: la línea, su coste y el número de veces que se ejecuta. El
+tiempo es la suma, fila a fila, de coste $\times$ veces. Al rellenar la
+columna "Veces" conviene tener presentes unas pocas reglas:
+
+- **Cabeceras de bucle.** Si un bucle hace $m$ iteraciones y termina de
+  forma normal, su condición se evalúa $m+1$ veces.
+- **Salida anticipada.** Si se sale del bucle mediante un `return` (o un
+  `break`), no hay comprobación final: la condición se evalúa tantas
+  veces como iteraciones se han empezado.
+- **Bucles anidados.** Si el número de iteraciones del bucle interno
+  depende del índice del externo, el número de veces es un sumatorio. Por
+  ejemplo, si para cada $i$ el bucle interno hace $i$ iteraciones, su
+  cabecera se evalúa $\sum_i (i+1)$ veces y su cuerpo $\sum_i i$ veces.
+- **Líneas que dependen de los datos.** Si una línea (por ejemplo, el
+  cuerpo de un `if`) se ejecuta o no según el contenido de la entrada,
+  llamamos $k$ al número de veces que se ejecuta y lo acotamos
+  ($0\leq k\leq k_{\max}$). El mejor y el peor caso corresponden,
+  típicamente, a los extremos de ese intervalo.
+- **Llamadas a funciones.** Una llamada no tiene, en general, coste
+  constante: su coste es el de la propia instrucción **más** el tiempo de
+  la función llamada. Conviene calcular primero el tiempo de las
+  funciones que no llaman a ninguna otra, e ir sustituyéndolo en el
+  conteo de las que sí las llaman.
+
+Los bucles se cuentan de forma natural expresándolos como un sumatorio,
+con los límites del sumatorio iguales a los límites del bucle. Las
+siguientes identidades, que usaremos constantemente, permiten resolver
+esos sumatorios en forma cerrada:
 
 $$
 \sum_{i=1}^{n} k = kn
@@ -334,7 +395,7 @@ $$
 $$
 \sum_{i=a}^{b} r^{i} = \frac{r^{b+1}-r^{a}}{r-1}
 \qquad
-\sum_{i=1}^{n} i^{2} \approx \int_{0}^{n} i^{2}\, di = \frac{n^{3}}{3}
+\sum_{i=1}^{n} i^{2} = \frac{n(n+1)(2n+1)}{6} \approx \int_{0}^{n} i^{2}\, di = \frac{n^{3}}{3}
 $$
 
 ## Ejercicios de repaso
@@ -372,21 +433,33 @@ int main_demo3() {
 main_demo3();
 ```
 
-Analicemos su tiempo de ejecución. Para $n=0$ o $n=1$, el algoritmo
-devuelve el resultado directamente en la primera línea: el tiempo es
-constante, independiente de $n$. Para $n\geq 2$, después de comprobar la
-condición inicial (coste constante $c_1$) y de las tres declaraciones e
-inicializaciones previas al bucle (coste constante $c_2$), entramos en el
-bucle `for`, que recorre $i=2,3,\dots,n$: son $n-1$ iteraciones, cada una
-de coste constante $c_3$ (las tres asignaciones dentro del cuerpo, más la
-comparación y el incremento de `i`). Expresando el bucle como un
-sumatorio,
+Analicemos su tiempo de ejecución, llamando $c_k$ al coste de la línea
+$k$ de la celda. Para $n=0$ o $n=1$, el algoritmo devuelve el resultado
+directamente en las líneas 5 y 6: el tiempo es constante, independiente
+de $n$. Para $n\geq 2$, el bucle `for` de la línea 10 recorre
+$i=2,3,\dots,n$, es decir, hace $n-1$ iteraciones; como termina de forma
+normal, su cabecera se evalúa una vez más, $n$ veces en total (la última
+con `i` valiendo $n+1$). La declaración de la línea 9 (`int fn;`) no
+inicializa nada, así que no tiene coste en ejecución:
 
-$$\sum_{i=2}^{n} c_3 = c_3\,(n-1).$$
+| Línea | Coste | Veces |
+|:-----:|:-----:|:-----:|
+| 5 | $c_5$ | $1$ |
+| 7 | $c_7$ | $1$ |
+| 8 | $c_8$ | $1$ |
+| 10 | $c_{10}$ | $n$ |
+| 11 | $c_{11}$ | $n-1$ |
+| 12 | $c_{12}$ | $n-1$ |
+| 13 | $c_{13}$ | $n-1$ |
+| 15 | $c_{15}$ | $1$ |
 
 Sumando todo, para $n\geq 2$,
 
-$$t(n) = c_1 + c_2 + c_3(n-1) = \underbrace{(c_1+c_2-c_3)}_{a} + \underbrace{c_3}_{b}\, n = a + bn.$$
+$$t(n) = c_5 + c_7 + c_8 + c_{10}\,n + (c_{11}+c_{12}+c_{13})(n-1) + c_{15},$$
+
+y agrupando por potencias de $n$,
+
+$$t(n) = \underbrace{(c_{10}+c_{11}+c_{12}+c_{13})}_{b}\, n + \underbrace{(c_5+c_7+c_8-c_{11}-c_{12}-c_{13}+c_{15})}_{a} = bn + a.$$
 
 Nótese que esta fórmula no depende en absoluto de los *valores* que haya
 en el array o de ningún otro dato de entrada: el número de iteraciones
@@ -441,37 +514,61 @@ A diferencia del ejemplo anterior, aquí el número de instrucciones
 ejecutadas sí depende de los datos, no solo de $n$: el bucle `while`
 interno se ejecuta un número de veces variable, que depende de cuántos
 elementos consecutivos van creciendo a partir de cada posición `i`.
+Llamemos $k_i$ al número de iteraciones del `while` para cada `i`. Como
+`j` empieza en `i+1` y no puede pasar de `n-1`, sabemos que
+$0 \leq k_i \leq n-1-i$. El `while` siempre termina de forma normal, así
+que su condición se evalúa $k_i+1$ veces. Llamando $c_k$ al coste de la
+línea $k$ de la celda:
+
+| Línea | Coste | Veces |
+|:-----:|:-----:|:-----:|
+| 7 | $c_7$ | $1$ |
+| 8 | $c_8$ | $n+1$ |
+| 9 | $c_9$ | $n$ |
+| 10 | $c_{10}$ | $n$ |
+| 11 | $c_{11}$ | $\sum_{i=0}^{n-1} (k_i+1)$ |
+| 12 | $c_{12}$ | $\sum_{i=0}^{n-1} k_i$ |
+| 13 | $c_{13}$ | $\sum_{i=0}^{n-1} k_i$ |
+| 14 | $c_{14}$ | $\sum_{i=0}^{n-1} k_i$ |
+| 17 | $c_{17}$ | $1$ |
 
 En el **caso mejor**, el array está ordenado de manera estrictamente
 decreciente. Entonces, para cualquier posición `i`, la condición
 `A[j] > A[j-1]` con `j = i+1` es falsa desde el primer momento (el
-elemento siguiente es siempre menor, nunca mayor), así que el bucle
-`while` termina tras comprobar la condición una única vez, sin ejecutar
-nunca su cuerpo. El bucle externo recorre las $n$ posiciones de `i`, y en
-cada una de ellas el trabajo es constante (inicializar `len` y `j`, y
-comprobar una vez la condición del `while`). Por tanto
+elemento siguiente es siempre menor, nunca mayor), así que $k_i=0$ para
+todo `i`: el `while` termina tras comprobar la condición una única vez,
+sin ejecutar nunca su cuerpo. Por tanto
 
-$$t_m(n) = \sum_{i=0}^{n-1} O(1) = an + b,$$
+$$t_m(n) = c_7 + c_8(n+1) + c_9\,n + c_{10}\,n + c_{11}\,n + c_{17} = (c_8+c_9+c_{10}+c_{11})\,n + (c_7+c_8+c_{17}) = an + b,$$
 
 lineal en $n$.
 
 En el **caso peor**, el array está ordenado de manera estrictamente
 creciente. Ahora, para cada posición inicial `i`, la condición
 `A[j] > A[j-1]` es cierta para todo `j` desde `i+1` hasta `n-1`, así que
-el bucle `while` recorre todas las posiciones restantes: se ejecuta
-$n-1-i$ veces para cada `i`. Sumando sobre todas las posiciones iniciales,
+el `while` hace el máximo de iteraciones, $k_i = n-1-i$. Sumando sobre
+todas las posiciones iniciales,
 
 $$
-\sum_{i=0}^{n-1} (n-1-i) = \sum_{k=0}^{n-1} k = \frac{n(n-1)}{2} = \frac{n^2}{2} - \frac{n}{2},
+\sum_{i=0}^{n-1} k_i = \sum_{i=0}^{n-1} (n-1-i) = \sum_{k=0}^{n-1} k = \frac{n(n-1)}{2},
+\qquad
+\sum_{i=0}^{n-1} (k_i+1) = \frac{n(n-1)}{2} + n = \frac{n(n+1)}{2},
 $$
 
 (sustituyendo $k=n-1-i$, que recorre los mismos valores que $i$ en orden
-inverso), y añadiendo el coste constante por posición del bucle externo,
-obtenemos
+inverso), y llevando estos valores a la tabla obtenemos
 
-$$t_M(n) = an^2 + bn + d,$$
+$$
+t_M(n) = c_7 + c_8(n+1) + c_9\,n + c_{10}\,n + c_{11}\,\frac{n(n+1)}{2} + (c_{12}+c_{13}+c_{14})\,\frac{n(n-1)}{2} + c_{17},
+$$
 
-cuadrático en $n$. Intuitivamente, cuando el array crece monótonamente el
+y agrupando por potencias de $n$,
+
+$$
+t_M(n) = \frac{c_{11}+c_{12}+c_{13}+c_{14}}{2}\,n^2 + \left(c_8+c_9+c_{10}+\frac{c_{11}-c_{12}-c_{13}-c_{14}}{2}\right)n + (c_7+c_8+c_{17}),
+$$
+
+es decir, $t_M(n) = a'n^2 + b'n + d'$, cuadrático en $n$. Intuitivamente, cuando el array crece monótonamente el
 algoritmo se ve obligado, para cada posición inicial `i`, a recorrer casi
 todo el resto del array antes de descubrir que la secuencia se ha roto (lo
 cual, en un array creciente, nunca ocurre hasta llegar al final); esa

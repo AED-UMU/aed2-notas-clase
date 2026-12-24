@@ -89,8 +89,9 @@ hipótesis describe mejor el crecimiento observado.
 
 ## Ejemplo: ¿es mergesort $\Theta(n\log n)$ en la práctica?
 
-En el capítulo anterior demostramos, mediante el teorema maestro, que
-mergesort es $t(n)\in\Theta(n\log n)$. Vamos a comprobarlo
+En el capítulo anterior demostramos, mediante el teorema maestro y el
+teorema de eliminación de la condición, que mergesort es
+$t(n)\in\Theta(n\log n)$. Vamos a comprobarlo
 experimentalmente siguiendo exactamente el procedimiento anterior:
 mediremos el tiempo real que tarda una implementación en C++ de mergesort
 para tamaños crecientes, y compararemos dos hipótesis: $f(n)=n\log_2 n$

@@ -35,3 +35,6 @@ sphinx:
       "xcpp2.*": "xcpp20"
       "xc.*": "xcpp20"
     suppress_warnings: ["etoc.toctree"]
+    # Numera las líneas de las celdas de código, para que las tablas de
+    # conteo puedan usar c_k = coste de la línea k.
+    nb_number_source_lines: true

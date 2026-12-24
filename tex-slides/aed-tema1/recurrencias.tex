@@ -7,7 +7,7 @@
 \begin{frame}[fragile]{Introducción}
 
 \begin{itemize}
-    \item Es normal que un algoritmo se base en procedimientos auxiliares, haga llamadas recursivas o reduzca el tamaño del problema progresivamente, por lo que su tiempo $t(n)$ se expresará en función de $t(n-1)$, $t(n-2)$, $t(n/2)$, etc.
+    \item Es normal que un algoritmo se base en procedimientos auxiliares, haga llamadas recursivas o reduzca el tamaño del problema progresivamente, por lo que su tiempo $t(n)$ se expresará en función de $t(n-1)$, $t(n-2)$, $t(\left\lceil n/2\right\rceil)$, etc.
 
     \item \textbf{Ejemplo.} Imprimir todas las secuencias binarias de longitud $n$:
 
@@ -91,7 +91,7 @@ Sea $t(n)=at(n-b)+C$ con caso base $t(n)\in\Theta(1)$ para $n\le n_0$. Entonces,
 \begin{frame}{Ecuaciones $t(n)=at(n-b) + C$}
 
 
-Método de expansión de recurrencias:
+\textbf{Método de expansión de recurrencias}:
 \[
 \begin{aligned}
 t(n) &= at(n-b)+C \\
@@ -350,11 +350,11 @@ Total:
 
 \begin{frame}{Árbol de recurrencias: ejemplos}
 
-Mergesort es un algoritmo que recibe como entrada en array y lo ordena. En el siguiente tema veremos que el tiempo es $$t(n) = 2t(n/2) + C_1n + C_2.$$
+Asumiendo $n=2^k$, mergesort es un algoritmo que recibe como entrada en array y lo ordena. En el siguiente tema veremos que el tiempo es $$t(n) = 2t(n/2) + C_1n + C_2.$$
 
 Aplicando la fórmula anterior con $a=b=2$, $f(n)=  C_1n + C_2$ del árbol de recurrencias ($\ \Theta\!\big(n^{\log_b a}\big)\;+\;\displaystyle\sum_{j=0}^{\log_b n-1} a^j\,f\!\left(\frac{n}{b^j}\right)$) y desarrollando la misma, se tiene que el tiempo es  
 
-$$\boxed{t(n)\in\Theta(n\log n)}$$
+$$\boxed{t(n)\in\Theta(n\log n|n=2^k)}$$
 
     
 \end{frame}
@@ -424,100 +424,90 @@ para enteros positivos $a \ge 1$ y $b > 1$. Entonces se cumple:
 
 \begin{frame}{Teorema maestro: ejemplo}
 
-El tiempo del Mergesort es $$t(n) = 2t(n/2) + C_1n + C_2.$$
+El tiempo del Mergesort (asumiendo $n=2^k$) es $$t(n) = 2t(n/2) + C_1n + C_2.$$
 
 Donde, $a=2 =b$ y $f(n)=C_1n + C_2.$ Aplicando el teorema maestro tenemos que $c=\log_22=1$ y $f(n)\in\Theta(n^c)$, entonces la recursión y $f(n)$ empatan; y
-$$t(n)\in \Theta(n\log n).$$
+$$t(n)\in \Theta(n\log n|n=2^k).$$
     
 \end{frame}
 
-\begin{frame}{Teorema de la $b-$armónica}
+\begin{frame}{Suelos y techos}
 
-Desafortunadamente, en
+En la práctica, las recurrencias aparecen con suelos y techos,
+porque los tamaños son enteros:
 \[
-t(n) = a\,t(n/b) + f(n)
+    t(n) = a\,t\!\left(\left\lfloor \frac{n}{b} \right\rfloor\right)
+    + f(n)
 \]
-solo tiene sentido si $n$ es una potencia de $b$, ya que $t(n)$ es una función
 \[
-t : \mathbb{N} \rightarrow \mathbb{R}^+.
-\]
-Sin embargo, en la práctica lo normal es encontrarse recurrencias definidas para
-cualquier tamaño entero de entrada, por ejemplo:
-\[
-t(n) = a\, t\!\left(\left\lfloor \frac{n}{b} \right\rfloor\right) + f(n)
-\quad\text{o bien}\quad
-t(n) = a\, t\!\left(\left\lceil \frac{n}{b} \right\rceil\right) + f(n).
+    t(n) = t\!\left(\left\lceil \frac{n}{2} \right\rceil\right)
+    + t\!\left(\left\lfloor \frac{n}{2} \right\rfloor\right)
+    + f(n)
 \]
 
-E incluso expresiones del tipo
-\[
-t(n)
-=
-t\!\left(\left\lceil \frac{n}{2} \right\rceil\right)
-+
-t\!\left(\left\lfloor \frac{n}{2} \right\rfloor\right)
-+
-f(n),
-\]
-o variantes similares, que aparecen cuando el problema se divide en subproblemas
-cuyos tamaños no son exactamente iguales.
-    
-\end{frame}
-
-\begin{frame}{Teorema de la $b-$armónica}
-
-Sin embargo, la intuición nos dice que:
-
-$$\left\lfloor \frac{n}{b} \right\rfloor \approx \frac{n}{b}\approx\left\lceil \frac{n}{b} \right\rceil$$
-
-de modo que:
-$$t\left(\left\lfloor \frac{n}{b} \right\rfloor\right) \approx t\left(\frac{n}{b}\right)\approx t\left(\left\lceil \frac{n}{b} \right\rceil\right)$$
-
-El teorema de la $b-$armónica, indirectamente, resuelve este problema:
-
-\begin{block}{Teorema}
-Sea $b \ge 2$ un entero y $f \colon \mathbb{N} \to \mathbb{R}^+$ una función que es no decreciente a partir de un valor (o eventualmente no decreciente) y $f(bn) \in O(f(n))$ (es $b$-armónica), y $t \colon \mathbb{N} \to \mathbb{R}^+$ es eventualmente no decreciente tal que $t(n) \in \Theta\!\left(f(n) |\,n \text{ es potencia de } b\right)$, entonces $t(n) \in \Theta(f)$.    
+\begin{block}{Eliminación de suelos y techos}
+Habitualmente, asumiremos que el tiempo de ejecución $t(n)$
+es eventualmente no decreciente. Por tanto, podemos suponer
+que $n$ es potencia de $b$ para simplificar los cálculos y
+eliminar posteriormente la condición mediante el
+\textbf{teorema de eliminación de la condición}, siempre que
+la función de complejidad obtenida sea de crecimiento suave.
 \end{block}
-    
+
+\pause
+
+Bajo esta condición, las ecuaciones anteriores se simplifican a:
+\[
+    t(n) = a\,t\!\left(\frac{n}{b}\right) + f(n),
+    \qquad
+    t(n) = 2\,t\!\left(\frac{n}{2}\right) + f(n).
+\]
+
 \end{frame}
 
-\begin{frame}[fragile]{Teorema de la $b-$armónica: ejemplo}
 
-\begin{minted}[linenos,fontsize=\small]{cpp}
+\begin{frame}[fragile]{Suelos y techos: ejemplo}
+
+\begin{minted}[linenos,fontsize=\tiny]{cpp}
 void mergesort(vector<int>& a, int left, int right) {
     // Caso base: 0 o 1 elemento
     if (left >= right) {
         return;
     }
     int mid = left + (right - left) / 2;
-    mergesort(a, left, mid); 
+    mergesort(a, left, mid);
     mergesort(a, mid + 1, right);
     merge(a, left, mid, right); // funcion de la forma an + b
 }
 \end{minted}
 
-Como puede ocurrir que el array tenga tamaño impar, se hace la divisón entera. Por tanto, el tiempo del mergesort es:
+Si el tamaño es impar, las dos mitades no son iguales:
+\[
+    t(n) = t(\lfloor n/2 \rfloor)
+    + t(\lceil n/2 \rceil) + C_1n + C_2
+\]
 
-$$t(n) = t(\lfloor n/2 \rfloor) + t(\lceil n/2 \rceil) + C_1n + C_2$$
+\pause
 
+Suponiendo que $n=2^k$ y aplicando el teorema maestro:
+\[
+    t(n) = 2t(n/2) + C_1n + C_2
+    \;\Rightarrow\;
+    t(n)\in\Theta(n\log n\mid n=2^k).
+\]
 
-\end{frame}
+\pause
 
-\begin{frame}{Teorema de la $b-$armónica: ejemplo}
+Como $n\log n$ es de crecimiento suave, aplicamos el
+\textbf{teorema de eliminación de la condición}:
+\[
+    t(n)\in\Theta(n\log n\mid n=2^k)
+    \;\Rightarrow\;
+    t(n)\in\Theta(n\log n).
+\]
 
-Si suponemos que $n$ es potencia de 2 entonces 
-$$\left\lfloor \frac{n}{2} \right\rfloor = \frac{n}{2} =\left\lceil \frac{n}{2} \right\rceil$$
-y, por tanto,
-$$t(n) = 2t(n/2) + C_1n + C_2.$$
-Usando el teorema maestro, ya vimos que ese tiempo es $\Theta(n\log n)$. No obstante, estamos suponiendo que $n$ es potencia de 2. Así pues, el tiempo es
-$$\Theta(n\log n |\, n\text{ es potencia de }2)$$
-Si usamos el teorema anterior, podemos quitar el condicional ya que
-\begin{itemize}
-    \item $t(n)$ (con el techo y suelo) es eventualmente no decreciente (se demuestra por inducción fuerte)\footnote{podéis asumir que esto siempre es cierto. Todas las ecuaciones de este estilo que nos encontremos de en la asignatura serán eventualmente no decrecientes}
-    \item $n\log n$ es creciente (y, en consecuencia, eventualmente no decreciente)
-    \item $n\log n$ es $2-$armónica ya que $2n\log 2n=2n\log 2 + 2n \log  \in \Theta(n\log n)$
-\end{itemize}
-
+Por tanto, el resultado es válido para \textbf{cualquier tamaño $n$},
+no solo para potencias de $2$.
 
 \end{frame}
 
@@ -597,7 +587,6 @@ En este caso $t(n)\in \Omega((\sqrt[2]{2})^n) \approx \Omega((\sqrt[2]{2})^n) \a
     
 \end{frame}
 
-
 \subsection{Ejemplos de repaso}
 
 \begin{frame}[fragile]{Contar el número de 1s}
@@ -630,8 +619,8 @@ int contarUnos(const vector<int>& arr, int inicio, int fin) {
 \end{minted}
 
 \begin{itemize}
-    \item Da la forma de $t(n)$ para todo $n$ (funciones con suelo y techo)
-    \item Supón $n=3^k$, ¿cuál es el orden? ¿se puede quitar la condición?
+    \item Da la forma de $t(n)$ para todo $n$ (con techos y suelos)
+    \item Asume $n=3^k$ y da el orden condicionado. ¿Se puede quitar la condición?
     \item ¿Mejora la versión iterativa?
 \end{itemize}
     
@@ -675,13 +664,12 @@ El algoritmo de Strassen es un algoritmo eficiente que multiplica matrices $n\ti
 \[s(n) =
 \begin{cases}
 D, & n \leq n_0 \\
-\displaystyle 7\cdot s(\lceil n/2\rceil)+ f(n), & n > n_0
+\displaystyle 7\cdot s( \left\lceil n/2 \right\rceil)+ f(n), & n > n_0
 \end{cases}\]
 con $f(n)\in \Theta(n^2)$.
 
 \begin{itemize}
-    \item Supón que $n=2^k$ y calcula el orden condicional de $s(n)$.
-    \item ¿Se puede quitar la condición?
+    \item Calcula el orden de $s(n)$ (para todo $n$, no el codicionado).
     \item ¿Cuál es la $O$ de Strassen?
     \item ¿Es Strassen asintóticamente mejor que el algoritmo iterativo de multiplicación de matrices?
 \end{itemize}

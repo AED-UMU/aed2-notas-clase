@@ -40,7 +40,7 @@ llevará a distinguir entre el **caso mejor**, el **caso peor** y el
 ## De fórmulas exactas a notaciones asintóticas
 
 Contar instrucciones con precisión produce fórmulas como
-$t(n) = c_1 n + c_2 n^2 + (c_3+c_4)n^3$, cargadas de constantes que
+$t(n) = (c_{13}+c_{14})n^3 + (c_{12}+c_{13})n^2 + (c_{11}+c_{12})n + c_{11}$, cargadas de constantes que
 dependen del compilador o de la máquina y que, para tamaños de entrada
 grandes, resultan irrelevantes frente al término que crece más deprisa.
 Las **notaciones asintóticas** ($O$, $\Omega$, $\Theta$) son la
@@ -58,9 +58,9 @@ de forma natural como una **ecuación de recurrencia**: el tiempo para un
 tamaño $n$ en función del tiempo para tamaños menores. Dedicaremos una
 parte importante del tema a desarrollar las técnicas para resolver estas
 ecuaciones: el método de expansión, el árbol de recurrencias, el teorema
-maestro y el teorema de la $b$-armónica, que nos permitirá tratar con
-rigor los suelos y techos que aparecen inevitablemente cuando se divide un
-problema en partes de tamaño entero.
+maestro y el teorema de eliminación de la condición, que nos permitirá
+tratar con rigor los suelos y techos que aparecen inevitablemente cuando
+se divide un problema en partes de tamaño entero.
 
 ## Validar la teoría con la práctica
 
@@ -80,10 +80,11 @@ capítulo:
    sumatorios.
 2. **Notaciones asintóticas**: definiciones formales de $O$, $\Omega$ y
    $\Theta$, sus propiedades, la jerarquía habitual de órdenes de
-   crecimiento, y las variantes multivariable y condicional.
+   crecimiento, las variantes multivariable y condicional, y el teorema
+   de eliminación de la condición.
 3. **Ecuaciones de recurrencia**: por qué aparecen, cómo resolverlas
-   (expansión, árbol de recurrencias, teorema maestro, teorema de la
-   $b$-armónica) y el caso particular de las recurrencias de tipo
+   (expansión, árbol de recurrencias, teorema maestro, tratamiento de
+   suelos y techos) y el caso particular de las recurrencias de tipo
    Fibonacci.
 4. **Análisis experimental**: metodología de regresión sobre mediciones
    reales, con un ejemplo completo midiendo y ajustando el tiempo de

@@ -44,12 +44,12 @@ En este modelo:
 \begin{enumerate}
     \item Las instrucciones se ejecutan una detrás de otra (sin concurrencia)
     \item Cada instrucción simple tiene un coste constante
-    \item En un array, el acceso aletorio es considerado una instrucción simple y tarda un tiempo constante
+    \item En un array, el acceso aleatorio es considerado una instrucción simple y tarda un tiempo constante
 \end{enumerate}
 \end{block}
 \end{frame}
 
-\begin{frame}[fragile]{Modelo RAM ejemplo}
+\begin{frame}[fragile]{Modelo RAM: ejemplo}
 Multiplicación de dos matrices cuadradas de tamaño $n \times n$ en C++:
 \begin{minted}[linenos,fontsize=\scriptsize]{C++}
     for (int i = 0; i < n; ++i) {
@@ -61,32 +61,51 @@ Multiplicación de dos matrices cuadradas de tamaño $n \times n$ en C++:
     }
 \end{minted}
 \pause
-Tiempo de ejecución de cada instrucción:
-\begin{enumerate}
-    \item Coste $c_1$, número de veces: $n$
-    \item Coste $c_2$, número de veces: $n^2$
-    \item Coste $c_3$, número de veces: $n^3$
-    \item Coste $c_4$, número de veces: $n^3$
-\end{enumerate}
+Coste de cada línea y número de veces que se ejecuta:
+\begin{center}
+\begin{tabular}{ccc}
+    Línea & Coste & Veces \\
+    \hline
+    1 & $c_1$ & $n+1$ \\
+    2 & $c_2$ & $n(n+1)$ \\
+    3 & $c_3$ & $n^2(n+1)$ \\
+    4 & $c_4$ & $n^3$ \\
+\end{tabular}
+\end{center}
 \pause
-En total, $$t=c_1 n + c_2 n^2 + (c_3+c_4) n^3$$ \\ %=an +bn^2+cn^3
-Si seguimos el código, podemos escribir, alternativamente: $$t=n ( c_1 + n (c_2 + n (c_3+c_4)))$$.
+{\footnotesize La cabecera de un bucle se evalúa una vez más que su cuerpo: \texttt{i} toma los valores $0, 1, \dots, n-1$ (entra en el bucle) y finalmente $n$ (la comprobación \texttt{i < n} falla y sale).}
 \end{frame}
 
-\begin{frame}{Modelo RAM ejemplo (2)}
+\begin{frame}{Modelo RAM: ejemplo (2)}
+Sumando coste $\times$ número de veces:
+\[
+    t = c_1 (n+1) + c_2\, n(n+1) + c_3\, n^2(n+1) + c_4\, n^3
+\]
+\pause
+Agrupando por potencias de $n$:
+\[
+    t = (c_3+c_4)\, n^3 + (c_2+c_3)\, n^2 + (c_1+c_2)\, n + c_1
+\]
+\pause
+\begin{itemize}
+    \item Es un polinomio de la forma $t = a n^3 + b n^2 + c n + d$
+    \item El término que domina cuando $n$ crece es el de $n^3$
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Modelo RAM: ejemplo (3)}
 
 \begin{itemize}
-    \item En este modelo vemos como el tiempo depende del \textbf{tamaño de entrada}, $t(n)$.
+    \item En este modelo vemos cómo el tiempo depende del \textbf{tamaño de entrada}, $t(n)$.
     \item El tamaño de entrada depende del problema que está siendo estudiado.
     \item En el ejemplo anterior, el tamaño de entrada es $n$, el lado de las matrices.
     \item En el problema de ordenar un array de enteros, el tamaño de entrada es el número de elementos del array.
     \item De AED1, en los algoritmos con árboles, el número de elementos del árbol $n$
     \item De AED1, en los algoritmos con grafos, el número de nodos $|V|$ o el número de aristas $|E|$
     \item etc.
-    \item El uso de las constantes $c_i$ nos abstrae del impacto que tienen en el consumo de recursos  los \textbf{factores externos} al algoritmo (velocidad del ordenador, lenguaje utilizado...)
+    \item El uso de las constantes $c_i$ nos abstrae del impacto que tienen en el consumo de recursos los \textbf{factores externos} al algoritmo (velocidad del ordenador, lenguaje utilizado...)
 \end{itemize}
 
-    
 \end{frame}
 
 % -------------------------
