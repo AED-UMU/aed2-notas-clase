@@ -1,0 +1,240 @@
+/* ==========================================================================
+   Apariencia UMU del libro. Réplica web de latex/theme/ del repositorio
+   aed2-slides-problemas-practicas (aed2colors, beamerthemeUMU, aed2problemas).
+   Jupyter Book carga solo todos los .css de _static/.
+   ========================================================================== */
+
+/* --- Tipografía: TeX Gyre Heros (clon libre de Helvetica) y Fira Mono ------ */
+@font-face { font-family: "TeX Gyre Heros"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("fonts/texgyreheros-regular.woff2") format("woff2"); }
+@font-face { font-family: "TeX Gyre Heros"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/texgyreheros-bold.woff2") format("woff2"); }
+@font-face { font-family: "TeX Gyre Heros"; font-weight: 400; font-style: italic; font-display: swap;
+  src: url("fonts/texgyreheros-italic.woff2") format("woff2"); }
+@font-face { font-family: "TeX Gyre Heros"; font-weight: 700; font-style: italic; font-display: swap;
+  src: url("fonts/texgyreheros-bolditalic.woff2") format("woff2"); }
+@font-face { font-family: "Fira Mono"; font-weight: 400; font-style: normal; font-display: swap;
+  src: url("fonts/fira-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fira Mono"; font-weight: 700; font-style: normal; font-display: swap;
+  src: url("fonts/fira-mono-latin-700-normal.woff2") format("woff2"); }
+
+/* --- Colores --------------------------------------------------------------- */
+html {
+  /* Los de aed2colors.sty: fijos, para fondos con texto blanco */
+  --umu-red: #80182d;
+  --umu-red-dark: #661324;
+  --umu-navy: #002028;
+  --umu-grey: #546268;
+
+  --pst-font-family-base: "TeX Gyre Heros", Helvetica, Arial, sans-serif;
+  --pst-font-family-heading: var(--pst-font-family-base);
+  --pst-font-family-monospace: "Fira Mono", Menlo, Consolas, monospace;
+}
+html[data-theme="light"] {
+  --umu-accent: #80182d;      /* texto y filetes de acento */
+  --umu-heading: #002028;
+  --umu-box: #f3f3f4;         /* umulight */
+  --umu-box-red: #faf6f7;     /* umured!4 */
+  --umu-rule: #d6d6d9;        /* umumid */
+
+  --pst-color-primary: #80182d;
+  --pst-color-secondary: #546268;
+  --pst-color-accent: #80182d;
+  --pst-color-link: #80182d;
+  --pst-color-link-hover: #002028;
+  --pst-color-inline-code: #80182d;
+  --pst-color-text-base: #002028;
+  --pst-color-text-muted: #546268;
+  --pst-color-border: #d6d6d9;
+  --pst-color-surface: #f3f3f4;
+  --pst-color-target: #f6e3e7;
+}
+html[data-theme="dark"] {
+  --umu-accent: #ee9aaa;      /* burdeos aclarado: legible sobre fondo oscuro */
+  --umu-heading: #eef2f3;
+  --umu-box: #1a2a30;
+  --umu-box-red: #2b2025;
+  --umu-rule: #3a4b52;
+
+  --pst-color-primary: #ee9aaa;
+  --pst-color-secondary: #a9b7bc;
+  --pst-color-accent: #ee9aaa;
+  --pst-color-link: #ee9aaa;
+  --pst-color-link-hover: #ffffff;
+  --pst-color-inline-code: #ee9aaa;
+  --pst-color-text-base: #dbe3e6;
+  --pst-color-text-muted: #a9b7bc;
+  --pst-color-background: #0c1a1f;
+  --pst-color-on-background: #132329;
+  --pst-color-border: #3a4b52;
+  --pst-color-surface: #1a2a30;
+  --pst-color-target: #4a2630;
+}
+
+/* --- Títulos --------------------------------------------------------------- */
+.bd-article h1, .bd-article h2, .bd-article h3, .bd-article h4 { font-weight: 700; }
+
+/* Capítulos: como la cabecera de una transparencia (bloque burdeos + filete) */
+.bd-article h1 {
+  color: var(--umu-accent);
+  font-size: 2rem;
+  line-height: 1.25;
+  margin: 0 0 1.75rem;
+  padding: 0.35rem 0 0.75rem 1.1rem;
+  border-bottom: 1px solid var(--umu-rule);
+  background: linear-gradient(var(--umu-red), var(--umu-red)) no-repeat 0 0.35rem / 0.45rem calc(100% - 1.1rem);
+}
+
+/* Portada e inicio de cada tema: banda burdeos, como la portada de las prácticas */
+body:has(.bd-sidebar-primary li.toctree-l1 > a[href="#"]) .bd-article h1 {
+  color: #fff;
+  background: var(--umu-red);
+  border: 0;
+  border-radius: 3px;
+  padding: 1.5rem 1.6rem;
+}
+body:has(.bd-sidebar-primary li.toctree-l1 > a[href="#"]) .bd-article h1::before {
+  content: "Algoritmos y Estructuras de Datos II · Apuntes de clase";
+  display: block;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+}
+/* En la portada el título ya lo dice */
+body:has(.bd-sidebar-primary li.toctree-l1:first-child > a[href="#"]) .bd-article h1::before {
+  content: "Facultad de Informática · Universidad de Murcia";
+}
+body:has(.bd-sidebar-primary li.toctree-l1 > a[href="#"]) .bd-article h1 .headerlink { color: #fff; }
+
+.bd-article h2 {
+  color: var(--umu-heading);
+  font-size: 1.5rem;
+  margin-top: 2.75rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 2px solid var(--umu-accent);
+}
+.bd-article h3 { color: var(--umu-heading); font-size: 1.2rem; margin-top: 2rem; }
+.bd-article h4 { color: var(--umu-accent); font-size: 1.05rem; }
+
+/* --- Listas: cuadrado burdeos y números en negrita -------------------------- */
+.bd-article ul:not(.sd-tab-set ul) > li::marker { color: var(--umu-accent); }
+.bd-article ul { list-style-type: square; }
+.bd-article ul ul { list-style-type: disc; }
+.bd-article ul ul > li::marker { color: var(--pst-color-text-muted); }
+.bd-article ol > li::marker { color: var(--umu-accent); font-weight: 700; }
+
+/* --- Recuadros: pestaña de color sobre caja gris con filete izquierdo ------- */
+.bd-article .admonition {
+  --umu-tab: var(--umu-navy);            /* note = entorno «nota» */
+  --umu-fill: var(--umu-box);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none !important;           /* el tema usa !important aquí */
+  overflow: visible;
+  margin: 1.75rem 0;
+  padding: 0;
+}
+.bd-article .admonition.important { --umu-tab: var(--umu-red); --umu-fill: var(--umu-box-red); }
+.bd-article .admonition.warning   { --umu-tab: var(--umu-red-dark); --umu-fill: var(--umu-box-red); }
+.bd-article .admonition.tip       { --umu-tab: var(--umu-grey); }
+html[data-theme="dark"] .bd-article .admonition.note { --umu-tab: #2f5563; }
+
+.bd-article .admonition > .admonition-title {
+  display: table;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.3rem 0.8rem;
+  background: var(--umu-tab) !important;
+  color: #fff !important;
+  font-weight: 700;
+  border-radius: 3px 3px 0 0;
+}
+.bd-article .admonition > .admonition-title::before,
+.bd-article .admonition > .admonition-title::after { display: none; }
+/* El cuerpo son varios hijos sueltos: la caja se pinta detrás de todos ellos */
+.bd-article .admonition > :not(.admonition-title) {
+  margin: 0 !important;
+  padding: 0.4rem 1.1rem;
+  width: 100%;
+  background: var(--umu-fill);
+  border-left: 4px solid var(--umu-tab);
+}
+.bd-article .admonition > .admonition-title + * { padding-top: 0.85rem; border-top-right-radius: 3px; }
+.bd-article .admonition > :last-child { padding-bottom: 0.85rem; border-bottom-right-radius: 3px; }
+.bd-article .admonition > ul:not(.admonition-title), .bd-article .admonition > ol:not(.admonition-title) { padding-left: 2.6rem; }
+
+/* --- Desplegables (demostraciones): como el recuadro «Solución» ------------- */
+.bd-article details.sd-dropdown {
+  border: 0 !important;
+  border-left: 4px solid var(--umu-red) !important;
+  border-radius: 3px;
+  box-shadow: none !important;
+  background: var(--umu-box-red) !important;
+}
+.bd-article details.sd-dropdown > summary.sd-card-header {
+  background: var(--umu-red) !important;
+  color: #fff !important;
+  border: 0;
+  border-radius: 0 3px 3px 0;
+  font-weight: 700;
+}
+.bd-article details.sd-dropdown[open] > summary.sd-card-header { border-radius: 0 3px 0 0; }
+.bd-article details.sd-dropdown .sd-card-body { background: none !important; }
+
+/* --- Código ---------------------------------------------------------------- */
+.bd-article div.highlight pre { font-size: 0.85rem; line-height: 1.5; }
+html[data-theme="light"] .bd-article div.highlight pre { background: var(--umu-box); }
+.bd-article .cell div.cell_input {
+  border: 0;
+  border-left: 4px solid var(--umu-red);
+  border-radius: 3px;
+}
+.bd-article .cell div.cell_input div.highlight pre { border: 0; }
+.bd-article .linenos { color: var(--pst-color-text-muted); }
+
+/* --- Tablas: filetes horizontales, estilo booktabs -------------------------- */
+.bd-article table.table {
+  width: auto;
+  margin-left: auto;
+  margin-right: auto;
+  border-top: 2px solid var(--umu-heading);
+  border-bottom: 2px solid var(--umu-heading);
+}
+.bd-article table.table > thead > tr > th { border-bottom: 1px solid var(--umu-heading); font-weight: 700; }
+.bd-article table.table > tbody > tr > td { border: 0; }
+.bd-article table.table > thead > tr > th { border-left: 0; border-right: 0; }
+.bd-article table.table > * > tr, .bd-article table.table > * > tr > * { background: none !important; box-shadow: none; }
+.bd-article table.table > :not(caption) > * > * { padding: 0.4rem 1.1rem; }
+
+.bd-article figcaption .caption-number { color: var(--umu-accent); font-weight: 700; }
+
+/* --- Barra lateral ---------------------------------------------------------- */
+.bd-sidebar-primary .navbar-brand { align-items: flex-start; gap: 0.9rem; }
+.bd-sidebar-primary .navbar-brand img { width: 100%; max-width: 210px; height: auto; }
+.bd-sidebar-primary .navbar-brand .logo__title {
+  color: var(--umu-accent);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: left;
+}
+.bd-sidebar-primary .navbar-brand .logo__title::before {
+  content: "";
+  display: block;
+  width: 2.6rem;
+  height: 4px;
+  margin-bottom: 0.7rem;
+  background: var(--umu-red);
+}
+
+/* --- Pie: banda azul marino ------------------------------------------------- */
+.bd-footer-content { background: var(--umu-navy); margin-top: 2rem; }
+.bd-footer-content .bd-footer-content__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 0.9rem 1.5rem;
+}
+.bd-footer-content, .bd-footer-content p { color: #fff; font-size: 0.85rem; margin-bottom: 0; }

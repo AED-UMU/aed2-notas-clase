@@ -127,12 +127,7 @@ y agrupando por potencias de $n$,
 $$t(n) = (c_{13}+c_{14})\,n^3 + (c_{12}+c_{13})\,n^2 + (c_{11}+c_{12})\,n + c_{11}.$$
 
 El tiempo es, por tanto, un polinomio de la forma $t(n)=an^3+bn^2+cn+d$,
-y el término que domina cuando $n$ crece es el de $n^3$. Fíjate en que la
-comprobación final de cada bucle solo añade términos de grado menor: si
-la hubiéramos olvidado y hubiéramos contado $n$, $n^2$ y $n^3$ veces,
-habríamos llegado al mismo término dominante. Aun así, conviene contar
-bien desde el principio, porque es la única forma de obtener la
-expresión exacta del tiempo.
+y el término que domina cuando $n$ crece es el de $n^3$. 
 
 Este ejemplo ilustra dos ideas importantes. La primera es que el tiempo
 depende del **tamaño de entrada**, y que ese tamaño depende del problema
@@ -144,7 +139,7 @@ La segunda es que las constantes $c_i$ son precisamente las que absorben
 todo lo que el modelo RAM no quiere modelar explícitamente: la velocidad
 del procesador, el compilador usado, el lenguaje de programación... Todos
 esos **factores externos al algoritmo** quedan encapsulados en constantes,
-y lo que de verdad nos interesa —cómo crece $t$ con $n$— queda expresado
+y lo que de verdad nos interesa (cómo crece $t$ con $n$) queda expresado
 en la parte no constante de la fórmula.
 
 ## Caso mejor y caso peor

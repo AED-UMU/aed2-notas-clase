@@ -326,7 +326,10 @@ ax.legend(frameon=False, loc="upper left")
 fig.tight_layout()
 plt.show()
 
-print(f"Punto de cruce estimado: n ≈ {cruce_n:,.0f}")
+if cruce_n is not None:
+    print(f"Punto de cruce estimado: n ≈ {cruce_n:,.0f}")
+else:
+    print(f"Sin punto de cruce en el rango medido (hasta n = {ns[-1]:,})")
 ```
 
 Los números confirman exactamente lo que anticipaba el análisis

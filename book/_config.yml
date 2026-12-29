@@ -25,9 +25,22 @@ html:
   use_repository_button: true
   use_issues_button: true
   use_edit_page_button: true
+  extra_footer: "<p>Facultad de Informática · Universidad de Murcia</p>"
 
 sphinx:
+  # Añade las opciones de html_theme_options a las de arriba en vez de
+  # sustituirlas (si no, se perderían los botones del repositorio).
+  recursive_update: true
   config:
+    # Apariencia UMU: los colores y estilos están en _static/umu.css
+    html_theme_options:
+      logo:
+        image_light: _static/umu-logo.png
+        image_dark: _static/umu-logo-blanco.png
+        alt_text: Universidad de Murcia
+        text: "Algoritmos y Estructuras de Datos II"
+      pygments_light_style: friendly
+      pygments_dark_style: monokai
     # xeus-cpp registers kernels named xcpp17/xcpp20/xcpp23/... depending on
     # the C++ standard; map any of them to the xcpp20 kernelspec we install
     # via environment-cpp.yml so notebooks stay portable.
