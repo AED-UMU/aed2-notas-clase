@@ -87,23 +87,33 @@ visualmente las gráficas $(n_i, t(n_i))$ frente a $(n_i, a f(n_i)+b)$ para
 cada candidata, lo que suele hacer evidente a simple vista cuál de las
 hipótesis describe mejor el crecimiento observado.
 
-## Ejemplo: ¿es mergesort $\Theta(n\log n)$ en la práctica?
+## Ejemplo: ¿es el Fibonacci iterativo $\Theta(n)$ en la práctica?
 
-En el capítulo anterior demostramos, mediante el teorema maestro y el
-teorema de eliminación de la condición, que mergesort es
-$t(n)\in\Theta(n\log n)$. Vamos a comprobarlo
+En el [primer capítulo del tema](01-tiempo-ejecucion.md) contamos las
+instrucciones del Fibonacci iterativo y obtuvimos, para $n\geq2$,
+$t(n) = bn + a$, es decir, $t(n)\in\Theta(n)$. Además, el número de
+iteraciones del bucle depende únicamente de $n$, no de ningún otro dato
+de entrada, así que no hay distinción entre caso mejor y caso peor: para
+cada $n$ hay un único tiempo que medir. Vamos a comprobarlo
 experimentalmente siguiendo exactamente el procedimiento anterior:
-mediremos el tiempo real que tarda una implementación en C++ de mergesort
-para tamaños crecientes, y compararemos dos hipótesis: $f(n)=n\log_2 n$
-(la que predice la teoría) frente a $f(n)=n^2$ (una hipótesis
-deliberadamente incorrecta, para que el contraste sea visible).
+mediremos el tiempo real que tarda una implementación en C++ para
+tamaños crecientes, y compararemos tres hipótesis: $f(n)=n$ (la que
+predice la teoría) frente a $f(n)=n^2$ y $f(n)=n^3$ (dos hipótesis
+deliberadamente incorrectas, para que el contraste sea visible).
 
 El primer paso es escribir el código fuente de un programa en C++ que
-ordene un array aleatorio de tamaño `n` (recibido como argumento de línea
-de comandos) y mida su propio tiempo de ejecución con
+calcule el $n$-ésimo número de Fibonacci (con `n` recibido como argumento
+de línea de comandos) y mida su propio tiempo de ejecución con
 `chrono::high_resolution_clock`, imprimiendo el resultado en
-milisegundos. Escribimos ese código como una cadena de texto desde
-Python y lo guardamos en un fichero temporal:
+milisegundos. La función es la misma del primer capítulo, con dos
+cambios para poder medir con tamaños grandes: usamos `long long` para
+`n` y `unsigned long long` para los números de Fibonacci. Para $n$ grande
+el resultado desborda, pero en aritmética sin signo el desbordamiento
+está bien definido (se calcula módulo $2^{64}$) y no altera el número de
+operaciones, que es lo que queremos medir. El programa imprime también el
+resultado: si no lo usáramos para nada, el compilador podría eliminar el
+cálculo entero al optimizar. Escribimos ese código como una cadena de
+texto desde Python y lo guardamos en un fichero temporal:
 
 ```{code-cell}
 import textwrap
@@ -111,55 +121,42 @@ from pathlib import Path
 
 cpp_source = textwrap.dedent(r"""
     #include <iostream>
-    #include <vector>
-    #include <random>
     #include <chrono>
+    #include <cstdlib>
     using namespace std;
 
-    void merge(vector<int>& a, int left, int mid, int right) {
-        vector<int> tmp;
-        tmp.reserve(right - left + 1);
-        int i = left, j = mid + 1;
-        while (i <= mid && j <= right) {
-            if (a[i] <= a[j]) tmp.push_back(a[i++]);
-            else tmp.push_back(a[j++]);
+    unsigned long long fibonacci(long long n) {
+        if (n == 0 || n == 1)
+            return n;
+        unsigned long long fnm2 = 0;   // F(n-2)
+        unsigned long long fnm1 = 1;   // F(n-1)
+        unsigned long long fn;
+        for (long long i = 2; i <= n; ++i) {
+            fn = fnm1 + fnm2;
+            fnm2 = fnm1;
+            fnm1 = fn;
         }
-        while (i <= mid) tmp.push_back(a[i++]);
-        while (j <= right) tmp.push_back(a[j++]);
-        for (int k = left; k <= right; ++k) a[k] = tmp[k - left];
-    }
-
-    void mergesort(vector<int>& a, int left, int right) {
-        if (left >= right) return;
-        int mid = left + (right - left) / 2;
-        mergesort(a, left, mid);
-        mergesort(a, mid + 1, right);
-        merge(a, left, mid, right);
+        return fn;
     }
 
     int main(int argc, char** argv) {
-        int n = atoi(argv[1]);
-        unsigned seed = argc > 2 ? static_cast<unsigned>(atoi(argv[2])) : 42u;
-        mt19937 gen(seed);
-        uniform_int_distribution<int> dist(0, 1000000000);
-
-        vector<int> a(n);
-        for (auto& x : a) x = dist(gen);
+        long long n = atoll(argv[1]);
 
         auto start = chrono::high_resolution_clock::now();
-        mergesort(a, 0, n - 1);
+        unsigned long long r = fibonacci(n);
         auto end = chrono::high_resolution_clock::now();
 
         double ms = chrono::duration<double, milli>(end - start).count();
-        cout << ms << endl;
+        // Imprimimos también r para que el compilador no elimine el cálculo
+        cout << ms << " " << r << endl;
         return 0;
     }
 """)
 
-scratch_dir = Path("/tmp/mergesort_bench")
+scratch_dir = Path("/tmp/fibonacci_bench")
 scratch_dir.mkdir(exist_ok=True)
-src_path = scratch_dir / "mergesort_bench.cpp"
-exe_path = scratch_dir / "mergesort_bench"
+src_path = scratch_dir / "fibonacci_bench.cpp"
+exe_path = scratch_dir / "fibonacci_bench"
 src_path.write_text(cpp_source)
 print(f"Fuente escrita en {src_path}")
 ```
@@ -176,39 +173,42 @@ result = subprocess.run(
 )
 if result.returncode != 0:
     print(result.stderr)
-    raise RuntimeError("Fallo al compilar el benchmark de mergesort")
+    raise RuntimeError("Fallo al compilar el benchmark de Fibonacci")
 print("Compilado correctamente.")
 ```
 
-El tercer paso es ejecutar el binario para una serie de tamaños con
-espaciado multiplicativo ($n_i = 2000\cdot 2^i$), repitiendo cada medición
-varias veces y quedándonos con la **mediana** para reducir el efecto del
-ruido (procesos en segundo plano, variabilidad del sistema operativo,
-etc., como se comenta más abajo):
+El tercer paso es medir $(n_i, t(n_i))$ para una serie de tamaños con
+espaciado multiplicativo,
+
+$$
+n_i = 10^6 \cdot 2^i \quad \text{con } i=0,\dots,8,
+$$
+
+tomando la **mediana** de 11 ejecuciones para cada $n_i$, para reducir el
+efecto del ruido (procesos en segundo plano, variabilidad del sistema
+operativo, etc., como se comenta más abajo):
 
 ```{code-cell}
 import statistics
 
-ns = [2000 * 2**i for i in range(8)]
+ns = [1_000_000 * 2**i for i in range(9)]   # i = 0, ..., 8
 tiempos = []
 
 for n in ns:
     mediciones = []
-    for rep in range(5):
-        out = subprocess.run(
-            [str(exe_path), str(n), str(rep)],
-            capture_output=True, text=True,
-        )
-        mediciones.append(float(out.stdout.strip()))
+    for rep in range(11):
+        out = subprocess.run([str(exe_path), str(n)], capture_output=True, text=True)
+        ms, _resultado = out.stdout.split()
+        mediciones.append(float(ms))
     mediana = statistics.median(mediciones)
     tiempos.append(mediana)
-    print(f"n={n:>7}  mediciones(ms)={['%.3f' % t for t in mediciones]}  mediana={mediana:.3f} ms")
+    print(f"n={n:>11,}  min={min(mediciones):8.3f} ms  max={max(mediciones):8.3f} ms  mediana={mediana:8.3f} ms")
 ```
 
-Con las mediciones ya en mano, el cuarto paso es ajustar los dos modelos
+Con las mediciones ya en mano, el cuarto paso es ajustar los tres modelos
 candidatos con `numpy.polyfit` (que resuelve exactamente el ajuste por
-mínimos cuadrados de una recta) y calcular su $R^2$ con la fórmula que
-vimos antes:
+mínimos cuadrados de una recta $t\approx a\,f(n)+b$) y calcular su $R^2$
+con la fórmula que vimos antes:
 
 ```{code-cell}
 import numpy as np
@@ -216,8 +216,11 @@ import numpy as np
 ns_arr = np.array(ns, dtype=float)
 t_arr = np.array(tiempos, dtype=float)
 
-f_nlogn = ns_arr * np.log2(ns_arr)
-f_n2 = ns_arr ** 2
+hipotesis = {
+    "n":   ns_arr,
+    "n^2": ns_arr ** 2,
+    "n^3": ns_arr ** 3,
+}
 
 def ajustar(f, t):
     a, b = np.polyfit(f, t, 1)
@@ -227,37 +230,44 @@ def ajustar(f, t):
     r2 = 1 - ss_res / ss_tot
     return a, b, r2
 
-a1, b1, r2_nlogn = ajustar(f_nlogn, t_arr)
-a2, b2, r2_n2 = ajustar(f_n2, t_arr)
+ajustes = {nombre: ajustar(f, t_arr) for nombre, f in hipotesis.items()}
 
-print(f"Modelo t(n) ≈ a·n·log2(n) + b:  a={a1:.6g}  b={b1:.6g}  R^2={r2_nlogn:.6f}")
-print(f"Modelo t(n) ≈ a·n^2 + b:        a={a2:.6g}  b={b2:.6g}  R^2={r2_n2:.6f}")
+for nombre, (a, b, r2) in ajustes.items():
+    print(f"Modelo t(n) ≈ a·{nombre:<3} + b:  a={a:.6g}  b={b:.6g}  R^2={r2:.6f}")
 ```
 
-Los números confirman la predicción teórica: el ajuste con
-$f(n)=n\log_2 n$ obtiene un $R^2$ muchísimo más cercano a 1 que el ajuste
-con $f(n)=n^2$, es decir, explica mucho mejor la variabilidad de los
-datos medidos. Por último, representamos gráficamente los puntos medidos
-junto con ambas curvas ajustadas, para hacer ese contraste visible:
+Los números confirman la predicción teórica: el ajuste con $f(n)=n$
+obtiene el $R^2$ más cercano a 1, y el ajuste empeora a medida que la
+hipótesis crece más deprisa que el tiempo real ($n^2$ peor que $n$, y
+$n^3$ peor todavía). Por último, representamos gráficamente los puntos
+medidos junto con las tres curvas ajustadas, para hacer ese contraste
+visible:
 
 ```{code-cell}
 import matplotlib.pyplot as plt
 
 n_fino = np.linspace(ns_arr.min(), ns_arr.max(), 400)
-curva_nlogn = a1 * n_fino * np.log2(n_fino) + b1
-curva_n2 = a2 * n_fino**2 + b2
+curvas = {
+    "n":   n_fino,
+    "n^2": n_fino ** 2,
+    "n^3": n_fino ** 3,
+}
+estilos = {
+    "n":   dict(color="#4c72b0", linestyle="-"),
+    "n^2": dict(color="#dd8452", linestyle="--"),
+    "n^3": dict(color="#c44e52", linestyle=":"),
+}
 
 fig, ax = plt.subplots(figsize=(7.5, 5))
-
-ax.scatter(ns_arr, t_arr, color="black", zorder=5, label="mediciones (mediana de 5 repeticiones)")
-ax.plot(n_fino, curva_nlogn, color="#4c72b0", linewidth=2,
-        label=rf"ajuste $a\,n\log_2 n + b$ ($R^2={r2_nlogn:.4f}$)")
-ax.plot(n_fino, curva_n2, color="#c44e52", linewidth=2, linestyle="--",
-        label=rf"ajuste $a\,n^2 + b$ ($R^2={r2_n2:.4f}$)")
+ax.scatter(ns_arr, t_arr, color="black", zorder=5, label="mediciones (mediana de 11 ejecuciones)")
+for nombre, f in curvas.items():
+    a, b, r2 = ajustes[nombre]
+    ax.plot(n_fino, a * f + b, linewidth=2, **estilos[nombre],
+            label=rf"ajuste $a\,{nombre} + b$ ($R^2={r2:.4f}$)")
 
 ax.set_xlabel("tamaño de entrada $n$")
 ax.set_ylabel("tiempo (ms)")
-ax.set_title("Mergesort real: tiempo medido vs. modelos ajustados")
+ax.set_title("Fibonacci iterativo: tiempo medido vs. modelos ajustados")
 ax.legend(loc="upper left", frameon=False)
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
@@ -266,42 +276,20 @@ fig.tight_layout()
 plt.show()
 ```
 
-La curva $a\,n\log_2 n + b$ pasa prácticamente sobre los puntos medidos en
-todo el rango de tamaños, mientras que la curva $a\,n^2+b$, aunque
-también consigue un $R^2$ razonablemente alto en este rango concreto de
-$n$ (dos hipótesis polinómicas suelen parecerse bastante cuando el rango
-de $n_i$ no abarca varios órdenes de magnitud adicionales), se ajusta
-visiblemente peor. Si extendiéramos el experimento a tamaños de entrada
-mucho mayores, la diferencia entre ambos modelos se haría todavía más
-marcada, ya que $n^2$ acabaría creciendo muchísimo más rápido que la
-curva real. En cualquier caso, con los datos ya medidos aquí,
-el $R^2$ del modelo $n\log_2 n$ es sistemáticamente mayor que el de
-$n^2$, tal y como predice el análisis teórico del capítulo anterior:
-mergesort es efectivamente $\Theta(n\log n)$, no solo sobre el papel sino
-también en una implementación real.
-
-## El caso mejor, peor y promedio, revisitados
-
-El experimento anterior mide, para cada $n$, el tiempo sobre una entrada
-generada aleatoriamente: lo que en el fondo estamos aproximando es el
-tiempo **promedio** $t_p(n)$, no el caso mejor ni el caso peor. Conviene
-recordar, como vimos en el primer capítulo del tema, que estas tres
-funciones están siempre relacionadas por
-
-$$t_m(n) \leq t_p(n) \leq t_M(n),$$
-
-una relación puramente teórica (no depende de ninguna medición) que se
-representa esquemáticamente así:
-
-```{figure} figures/promedio.png
-:width: 60%
-:alt: Relación entre el tiempo en el caso mejor, promedio y peor
-Relación esquemática entre $t_m(n)$, $t_p(n)$ y $t_M(n)$: el tiempo
-promedio siempre queda comprendido entre el caso mejor y el caso peor,
-pero no tiene por qué situarse en su punto medio. A diferencia de la
-gráfica de mergesort de más arriba, esta es una relación teórica general,
-no una medición.
-```
+La recta $a\,n + b$ pasa prácticamente sobre los puntos medidos en todo
+el rango de tamaños. Las curvas $a\,n^2+b$ y $a\,n^3+b$, en cambio, no
+pueden seguir a la vez los puntos pequeños y los grandes: como crecen
+más deprisa que el tiempo real, el ajuste por mínimos cuadrados las deja
+por encima de las mediciones en los extremos del rango y por debajo en
+la zona intermedia, y esa curvatura sistemática se nota a simple vista.
+Aun así, sus $R^2$ pueden salir razonablemente altos: con pocos puntos y
+un rango de $n$ limitado, varias hipótesis crecientes pueden explicar
+"bastante" de la variabilidad de los datos. Por eso conviene fijarse en
+la **comparación** entre los $R^2$ y en la gráfica, no solo en que un
+$R^2$ sea alto. Con los datos medidos aquí, el modelo lineal es
+claramente el mejor, tal y como predice el análisis teórico del primer
+capítulo: el Fibonacci iterativo es efectivamente $\Theta(n)$, no solo
+sobre el papel sino también en una implementación real.
 
 ## Consideraciones prácticas
 
@@ -333,6 +321,6 @@ puede probar una afirmación sobre el comportamiento cuando $n\to\infty$.
 Lo que sí permite es **descartar** hipótesis claramente incorrectas (si
 $R^2$ es bajo, la $f(n)$ propuesta probablemente no es la correcta) y
 **validar**, con razonable confianza, demostraciones teóricas obtenidas
-por otras vías —como hemos hecho aquí con mergesort—, además de ser
+por otras vías —como hemos hecho aquí con el Fibonacci iterativo—, además de ser
 imprescindible cuando la demostración teórica no está disponible o es
 demasiado compleja.

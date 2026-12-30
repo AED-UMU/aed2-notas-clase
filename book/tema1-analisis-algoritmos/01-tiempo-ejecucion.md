@@ -279,10 +279,13 @@ extremos:
 
 $$t_m(n) \leq t_p(n) \leq t_M(n).$$
 
-(Retomaremos esta relación de forma gráfica en el capítulo de
-[análisis experimental](04-analisis-experimental.md), donde veremos un
-esquema de cómo se sitúan $t_m(n)$, $t_p(n)$ y $t_M(n)$ unas respecto a
-otras.)
+```{figure} figures/promedio.png
+:width: 60%
+:alt: Relación entre el tiempo en el caso mejor, promedio y peor
+Relación esquemática entre $t_m(n)$, $t_p(n)$ y $t_M(n)$: el tiempo
+promedio siempre queda comprendido entre el caso mejor y el caso peor,
+pero no tiene por qué situarse en su punto medio.
+```
 
 Calculemos, como ilustración, el caso promedio de la búsqueda con
 centinela. Supongamos que tenemos $n$ elementos distintos
@@ -388,9 +391,13 @@ $$
 $$
 
 $$
-\sum_{i=a}^{b} r^{i} = \frac{r^{b+1}-r^{a}}{r-1}
+\sum_{i=1}^{n} i^{2} = \frac{n(n+1)(2n+1)}{6}
 \qquad
-\sum_{i=1}^{n} i^{2} = \frac{n(n+1)(2n+1)}{6} \approx \int_{0}^{n} i^{2}\, di = \frac{n^{3}}{3}
+\sum_{i=1}^{n} i^{3} = \left(\frac{n(n+1)}{2}\right)^{2} = \frac{n^{2}(n+1)^{2}}{4}
+$$
+
+$$
+\sum_{i=a}^{b} r^{i} = \frac{r^{b+1}-r^{a}}{r-1} \quad (r\neq1)
 $$
 
 ## Ejercicios de repaso

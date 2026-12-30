@@ -88,7 +88,7 @@ capítulo:
    Fibonacci.
 4. **Análisis experimental**: metodología de regresión sobre mediciones
    reales, con un ejemplo completo midiendo y ajustando el tiempo de
-   ejecución de mergesort.
+   ejecución del Fibonacci iterativo.
 
 Como en el resto de la asignatura, cada concepto se acompaña de ejemplos
 en C++ que se compilan y ejecutan de verdad, y de gráficas generadas con
